@@ -14,7 +14,7 @@ export default function GlobalScene() {
       className="pointer-events-none fixed inset-0 z-0"
     >
       <Canvas
-        dpr={[1, 1.35]}
+        dpr={[1, 1.2]}
         camera={{
           position: [0, 0, 7],
           fov: 50,
