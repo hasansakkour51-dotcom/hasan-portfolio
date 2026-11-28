@@ -188,9 +188,9 @@ export const projects: Project[] = [
   
   
   {
-    id: "FutueTech",
+    id: "FutureTech",
     number: "09",
-    title: "FutueTech",
+    title: "FutureTech",
     subtitle: "FutureTech – Modern Two-Page Responsive Website",
     description:
       "موقع إلكتروني عصري مكوّن من صفحتين، يتميز بتصميم متجاوب وموجه نحو المستقبل لعلامة تجارية في قطاع التكنولوجيا؛ حيث يجمع بين العناصر البصرية الجريئة، والتفاعلات السلسة، وتجربة مستخدم متقنة عبر مختلف الشاشات.",
@@ -218,7 +218,7 @@ export const projects: Project[] = [
       "CSS",
     ],
     image: "/images/HasanLandingPage.png",
-    href: "",
+    href: "https://fragrant-glade-7697.hasansaqour.workers.dev/",
     size: "small",
   },
 
@@ -237,7 +237,7 @@ export const projects: Project[] = [
       "CSS",
     ],
     image: "/images/Viatours.png",
-    href: "",
+    href: "https://bejewelled-puppy-3249f6.netlify.app/",
     size: "small",
   },
 
