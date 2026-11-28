@@ -315,13 +315,13 @@ function ProjectCard({
               }
         }
       >
-        <div
-          className="project-card-spotlight"
-          style={{
-            background: spotlight,
-          }}
-          aria-hidden="true"
-        />
+      <motion.div
+  className="project-card-spotlight"
+  style={{
+    background: spotlight,
+  }}
+  aria-hidden="true"
+/>
 
         <div className="project-card-top">
           <span className="project-number">

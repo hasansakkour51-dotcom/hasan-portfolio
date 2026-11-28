@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -23,17 +22,20 @@ const layers = [
   {
     label: "INTERFACE",
     icon: Layers3,
-    description: "واجهة واضحة ومصممة حول احتياج المستخدم.",
+    description:
+      "واجهة واضحة ومصممة حول احتياج المستخدم.",
   },
   {
     label: "LOGIC",
     icon: Braces,
-    description: "منطق منظم يفصل المسؤوليات ويحافظ على قابلية التوسع.",
+    description:
+      "منطق منظم يفصل المسؤوليات ويحافظ على قابلية التوسع.",
   },
   {
     label: "PERFORMANCE",
     icon: Zap,
-    description: "تحميل سريع وتجربة سلسة بدون تعقيد غير ضروري.",
+    description:
+      "تحميل سريع وتجربة سلسة بدون تعقيد غير ضروري.",
   },
 ];
 
@@ -55,24 +57,39 @@ export default function AboutInteractive() {
     mass: 0.4,
   });
 
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
+  const rotateX = useTransform(
+    smoothY,
+    [-0.5, 0.5],
+    [5, -5]
+  );
+
+  const rotateY = useTransform(
+    smoothX,
+    [-0.5, 0.5],
+    [-7, 7]
+  );
 
   const spotlightX = useTransform(
     smoothX,
     [-0.5, 0.5],
-    ["0%", "100%"]
+    [0, 100]
   );
 
   const spotlightY = useTransform(
     smoothY,
     [-0.5, 0.5],
-    ["0%", "100%"]
+    [0, 100]
   );
+
+  const spotlightXPercent =
+    useMotionTemplate`${spotlightX}%`;
+
+  const spotlightYPercent =
+    useMotionTemplate`${spotlightY}%`;
 
   const spotlight = useMotionTemplate`
     radial-gradient(
-      circle at ${spotlightX} ${spotlightY},
+      circle at ${spotlightXPercent} ${spotlightYPercent},
       rgba(99, 102, 241, 0.19),
       rgba(6, 182, 212, 0.07) 22%,
       transparent 52%
@@ -82,16 +99,26 @@ export default function AboutInteractive() {
   const handlePointerMove = (
     event: PointerEvent<HTMLDivElement>
   ) => {
-    if (reduceMotion || event.pointerType !== "mouse") return;
+    if (
+      reduceMotion ||
+      event.pointerType !== "mouse"
+    ) {
+      return;
+    }
 
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect =
+      event.currentTarget.getBoundingClientRect();
 
     pointerX.set(
-      (event.clientX - rect.left) / rect.width - 0.5
+      (event.clientX - rect.left) /
+        rect.width -
+        0.5
     );
 
     pointerY.set(
-      (event.clientY - rect.top) / rect.height - 0.5
+      (event.clientY - rect.top) /
+        rect.height -
+        0.5
     );
   };
 
@@ -106,10 +133,12 @@ export default function AboutInteractive() {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      <div
-        className="about-interactive-glow"
-        style={{ background: spotlight }}
-      />
+    <motion.div
+  className="about-interactive-glow"
+  style={{
+    background: spotlight,
+  }}
+/>
 
       <motion.div
         className="about-interactive-world"
@@ -140,7 +169,10 @@ export default function AboutInteractive() {
           animate={
             reduceMotion
               ? undefined
-              : { y: [0, -8, 0], rotate: [0, 2, 0] }
+              : {
+                  y: [0, -8, 0],
+                  rotate: [0, 2, 0],
+                }
           }
           transition={{
             duration: 6,
@@ -149,14 +181,20 @@ export default function AboutInteractive() {
           }}
         >
           <div className="about-core-ring" />
+
           <div className="about-core-ring about-core-ring-inner" />
 
           <div className="about-core-inner">
-            <Cpu size={30} strokeWidth={1.2} />
+            <Cpu
+              size={30}
+              strokeWidth={1.2}
+            />
 
             <span>ENGINEERING</span>
 
-            <strong>+ EXPERIENCE</strong>
+            <strong>
+              + EXPERIENCE
+            </strong>
 
             <div className="about-core-indicator">
               <i />
@@ -171,27 +209,44 @@ export default function AboutInteractive() {
           return (
             <motion.div
               key={layer.label}
-              className={`about-layer about-layer-${index + 1}`}
+              className={`about-layer about-layer-${
+                index + 1
+              }`}
               animate={
                 reduceMotion
                   ? undefined
                   : {
-                      y: [0, index === 1 ? 8 : -7, 0],
+                      y: [
+                        0,
+                        index === 1
+                          ? 8
+                          : -7,
+                        0,
+                      ],
                     }
               }
               transition={{
-                duration: 4.5 + index * 0.7,
+                duration:
+                  4.5 + index * 0.7,
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
             >
               <div className="about-layer-icon">
-                <Icon size={17} strokeWidth={1.4} />
+                <Icon
+                  size={17}
+                  strokeWidth={1.4}
+                />
               </div>
 
               <div className="about-layer-copy">
-                <span>{layer.label}</span>
-                <p>{layer.description}</p>
+                <span>
+                  {layer.label}
+                </span>
+
+                <p>
+                  {layer.description}
+                </p>
               </div>
 
               <span className="about-layer-index">
