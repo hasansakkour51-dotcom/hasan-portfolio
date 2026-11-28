@@ -1,15 +1,23 @@
+
 "use client";
 
 import {
-  useReducedMotion,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type TouchEvent,
+} from "react";
+
+import {
   motion,
+  useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
-  useMotionTemplate,
 } from "framer-motion";
-
-import type { PointerEvent } from "react";
 
 import {
   Braces,
@@ -40,46 +48,169 @@ const layers = [
 ];
 
 export default function AboutInteractive() {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion =
+    useReducedMotion();
 
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
+  const interactiveRef =
+    useRef<HTMLDivElement>(null);
 
-  const smoothX = useSpring(pointerX, {
-    stiffness: 120,
-    damping: 22,
-    mass: 0.4,
+  const pointerX =
+    useMotionValue(0);
+
+  const pointerY =
+    useMotionValue(0);
+
+  const [isTouchDevice, setIsTouchDevice] =
+    useState(false);
+
+  /*
+   * Detect coarse pointer devices.
+   */
+  useEffect(() => {
+    const mediaQuery =
+      window.matchMedia(
+        "(pointer: coarse)"
+      );
+
+    const updatePointerMode = () => {
+      setIsTouchDevice(
+        mediaQuery.matches
+      );
+    };
+
+    updatePointerMode();
+
+    mediaQuery.addEventListener(
+      "change",
+      updatePointerMode
+    );
+
+    return () => {
+      mediaQuery.removeEventListener(
+        "change",
+        updatePointerMode
+      );
+    };
+  }, []);
+
+  /*
+   * Smooth pointer values.
+   *
+   * Mouse, touch and gyroscope all
+   * eventually feed these values.
+   */
+  const smoothX =
+    useSpring(pointerX, {
+      stiffness: 120,
+      damping: 22,
+      mass: 0.4,
+    });
+
+  const smoothY =
+    useSpring(pointerY, {
+      stiffness: 120,
+      damping: 22,
+      mass: 0.4,
+    });
+
+  /*
+   * Scroll-linked 3D depth.
+   */
+  const {
+    scrollYProgress,
+  } = useScroll({
+    target:
+      interactiveRef,
+    offset: [
+      "start end",
+      "end start",
+    ],
   });
 
-  const smoothY = useSpring(pointerY, {
-    stiffness: 120,
-    damping: 22,
-    mass: 0.4,
-  });
+  const scrollRotateX =
+    useTransform(
+      scrollYProgress,
+      [0, 0.5, 1],
+      [2.2, 0, -2.2]
+    );
 
-  const rotateX = useTransform(
-    smoothY,
-    [-0.5, 0.5],
-    [5, -5]
-  );
+  const scrollRotateY =
+    useTransform(
+      scrollYProgress,
+      [0, 0.5, 1],
+      [-2.5, 0, 2.5]
+    );
 
-  const rotateY = useTransform(
-    smoothX,
-    [-0.5, 0.5],
-    [-7, 7]
-  );
+  const scrollY =
+    useTransform(
+      scrollYProgress,
+      [0, 0.5, 1],
+      [14, 0, -14]
+    );
 
-  const spotlightX = useTransform(
-    smoothX,
-    [-0.5, 0.5],
-    [0, 100]
-  );
+  /*
+   * Pointer-based rotation.
+   *
+   * Desktop behavior remains exactly
+   * the same conceptually.
+   */
+  const pointerRotateX =
+    useTransform(
+      smoothY,
+      [-0.5, 0.5],
+      [5, -5]
+    );
 
-  const spotlightY = useTransform(
-    smoothY,
-    [-0.5, 0.5],
-    [0, 100]
-  );
+  const pointerRotateY =
+    useTransform(
+      smoothX,
+      [-0.5, 0.5],
+      [-7, 7]
+    );
+
+  /*
+   * Combine pointer / gyro rotation
+   * with scroll depth.
+   */
+  const rotateX =
+    useTransform(
+      [
+        pointerRotateX,
+        scrollRotateX,
+      ],
+      ([pointer, scroll]) =>
+        Number(pointer) +
+        Number(scroll)
+    );
+
+  const rotateY =
+    useTransform(
+      [
+        pointerRotateY,
+        scrollRotateY,
+      ],
+      ([pointer, scroll]) =>
+        Number(pointer) +
+        Number(scroll)
+    );
+
+  /*
+   * Spotlight follows the same
+   * interaction pipeline.
+   */
+  const spotlightX =
+    useTransform(
+      smoothX,
+      [-0.5, 0.5],
+      [0, 100]
+    );
+
+  const spotlightY =
+    useTransform(
+      smoothY,
+      [-0.5, 0.5],
+      [0, 100]
+    );
 
   const spotlightXPercent =
     useMotionTemplate`${spotlightX}%`;
@@ -87,21 +218,174 @@ export default function AboutInteractive() {
   const spotlightYPercent =
     useMotionTemplate`${spotlightY}%`;
 
-  const spotlight = useMotionTemplate`
-    radial-gradient(
-      circle at ${spotlightXPercent} ${spotlightYPercent},
-      rgba(99, 102, 241, 0.19),
-      rgba(6, 182, 212, 0.07) 22%,
-      transparent 52%
-    )
-  `;
+  const spotlight =
+    useMotionTemplate`
+      radial-gradient(
+        circle at
+        ${spotlightXPercent}
+        ${spotlightYPercent},
+        rgba(99, 102, 241, 0.19),
+        rgba(6, 182, 212, 0.07) 22%,
+        transparent 52%
+      )
+    `;
 
+  /*
+   * Device orientation.
+   *
+   * iOS requires permission from
+   * a user gesture.
+   */
+  useEffect(() => {
+    if (
+      !isTouchDevice ||
+      reduceMotion
+    ) {
+      return;
+    }
+
+    const orientationClass =
+      window.DeviceOrientationEvent;
+
+    if (!orientationClass) {
+      return;
+    }
+
+    const requestPermission =
+      (
+        orientationClass as typeof DeviceOrientationEvent & {
+          requestPermission?: () => Promise<
+            "granted" | "denied"
+          >;
+        }
+      ).requestPermission;
+
+    const handleOrientation = (
+      event: DeviceOrientationEvent
+    ) => {
+      const gamma =
+        event.gamma ?? 0;
+
+      const beta =
+        event.beta ?? 45;
+
+      /*
+       * Keep gyro movement subtle.
+       */
+      const x = Math.max(
+        -0.5,
+        Math.min(
+          0.5,
+          gamma / 38
+        )
+      );
+
+      const y = Math.max(
+        -0.5,
+        Math.min(
+          0.5,
+          (beta - 45) / 38
+        )
+      );
+
+      pointerX.set(x);
+      pointerY.set(y);
+    };
+
+    /*
+     * iOS Safari.
+     */
+    if (
+      typeof requestPermission ===
+      "function"
+    ) {
+      let requested = false;
+
+      const handleFirstTouch = () => {
+        if (requested) {
+          return;
+        }
+
+        requested = true;
+
+        requestPermission()
+          .then((permission) => {
+            if (
+              permission ===
+              "granted"
+            ) {
+              window.addEventListener(
+                "deviceorientation",
+                handleOrientation,
+                true
+              );
+            }
+          })
+          .catch(() => {
+            /*
+             * Touch interaction remains
+             * available as fallback.
+             */
+          });
+      };
+
+      window.addEventListener(
+        "touchstart",
+        handleFirstTouch,
+        {
+          passive: true,
+          once: true,
+        }
+      );
+
+      return () => {
+        window.removeEventListener(
+          "touchstart",
+          handleFirstTouch
+        );
+
+        window.removeEventListener(
+          "deviceorientation",
+          handleOrientation,
+          true
+        );
+      };
+    }
+
+    /*
+     * Browsers without explicit
+     * orientation permission.
+     */
+    window.addEventListener(
+      "deviceorientation",
+      handleOrientation,
+      true
+    );
+
+    return () => {
+      window.removeEventListener(
+        "deviceorientation",
+        handleOrientation,
+        true
+      );
+    };
+  }, [
+    isTouchDevice,
+    reduceMotion,
+    pointerX,
+    pointerY,
+  ]);
+
+  /*
+   * Desktop mouse interaction.
+   */
   const handlePointerMove = (
     event: PointerEvent<HTMLDivElement>
   ) => {
     if (
       reduceMotion ||
-      event.pointerType !== "mouse"
+      event.pointerType !==
+        "mouse"
     ) {
       return;
     }
@@ -110,35 +394,118 @@ export default function AboutInteractive() {
       event.currentTarget.getBoundingClientRect();
 
     pointerX.set(
-      (event.clientX - rect.left) /
+      (event.clientX -
+        rect.left) /
         rect.width -
         0.5
     );
 
     pointerY.set(
-      (event.clientY - rect.top) /
+      (event.clientY -
+        rect.top) /
         rect.height -
         0.5
     );
   };
 
-  const handlePointerLeave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
+  /*
+   * Touch drag fallback.
+   */
+  const handleTouchMove = (
+    event: TouchEvent<HTMLDivElement>
+  ) => {
+    if (
+      !interactiveRef.current
+    ) {
+      return;
+    }
+
+    const touch =
+      event.touches[0];
+
+    if (!touch) {
+      return;
+    }
+
+    const rect =
+      interactiveRef.current.getBoundingClientRect();
+
+    const x = Math.max(
+      -0.5,
+      Math.min(
+        0.5,
+        (touch.clientX -
+          rect.left) /
+          rect.width -
+          0.5
+      )
+    );
+
+    const y = Math.max(
+      -0.5,
+      Math.min(
+        0.5,
+        (touch.clientY -
+          rect.top) /
+          rect.height -
+          0.5
+      )
+    );
+
+    pointerX.set(x);
+    pointerY.set(y);
   };
 
+  const handlePointerLeave =
+    () => {
+      pointerX.set(0);
+      pointerY.set(0);
+    };
+
+  const handleTouchEnd =
+    () => {
+      pointerX.set(0);
+      pointerY.set(0);
+    };
+
   return (
-    <div
-      className="about-interactive"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-    >
     <motion.div
-  className="about-interactive-glow"
-  style={{
-    background: spotlight,
-  }}
-/>
+      ref={interactiveRef}
+      className="about-interactive"
+      onPointerMove={
+        handlePointerMove
+      }
+      onPointerLeave={
+        handlePointerLeave
+      }
+      onTouchMove={
+        handleTouchMove
+      }
+      onTouchEnd={
+        handleTouchEnd
+      }
+      onTouchCancel={
+        handleTouchEnd
+      }
+      whileTap={
+        reduceMotion
+          ? undefined
+          : {
+              scale: 0.985,
+            }
+      }
+      style={{
+        touchAction:
+          "pan-y",
+      }}
+    >
+      <motion.div
+        className="about-interactive-glow"
+        style={{
+          background:
+            spotlight,
+        }}
+      />
 
       <motion.div
         className="about-interactive-world"
@@ -148,7 +515,11 @@ export default function AboutInteractive() {
             : {
                 rotateX,
                 rotateY,
-                transformPerspective: 1400,
+                y: scrollY,
+                transformPerspective:
+                  1400,
+                transformStyle:
+                  "preserve-3d",
               }
         }
       >
@@ -171,13 +542,19 @@ export default function AboutInteractive() {
               ? undefined
               : {
                   y: [0, -8, 0],
-                  rotate: [0, 2, 0],
+                  rotate: [
+                    0,
+                    2,
+                    0,
+                  ],
                 }
           }
           transition={{
             duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut",
+            repeat:
+              Infinity,
+            ease:
+              "easeInOut",
           }}
         >
           <div className="about-core-ring" />
@@ -190,7 +567,9 @@ export default function AboutInteractive() {
               strokeWidth={1.2}
             />
 
-            <span>ENGINEERING</span>
+            <span>
+              ENGINEERING
+            </span>
 
             <strong>
               + EXPERIENCE
@@ -203,80 +582,116 @@ export default function AboutInteractive() {
           </div>
         </motion.div>
 
-        {layers.map((layer, index) => {
-          const Icon = layer.icon;
+        {layers.map(
+          (
+            layer,
+            index
+          ) => {
+            const Icon =
+              layer.icon;
 
-          return (
-            <motion.div
-              key={layer.label}
-              className={`about-layer about-layer-${
-                index + 1
-              }`}
-              animate={
-                reduceMotion
-                  ? undefined
-                  : {
-                      y: [
-                        0,
-                        index === 1
-                          ? 8
-                          : -7,
-                        0,
-                      ],
+            return (
+              <motion.div
+                key={
+                  layer.label
+                }
+                className={`about-layer about-layer-${
+                  index + 1
+                }`}
+                animate={
+                  reduceMotion
+                    ? undefined
+                    : {
+                        y: [
+                          0,
+                          index ===
+                          1
+                            ? 8
+                            : -7,
+                          0,
+                        ],
+                      }
+                }
+                transition={{
+                  duration:
+                    4.5 +
+                    index *
+                      0.7,
+                  repeat:
+                    Infinity,
+                  ease:
+                    "easeInOut",
+                }}
+              >
+                <div className="about-layer-icon">
+                  <Icon
+                    size={
+                      17
                     }
-              }
-              transition={{
-                duration:
-                  4.5 + index * 0.7,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              <div className="about-layer-icon">
-                <Icon
-                  size={17}
-                  strokeWidth={1.4}
-                />
-              </div>
+                    strokeWidth={
+                      1.4
+                    }
+                  />
+                </div>
 
-              <div className="about-layer-copy">
-                <span>
-                  {layer.label}
+                <div className="about-layer-copy">
+                  <span>
+                    {
+                      layer.label
+                    }
+                  </span>
+
+                  <p>
+                    {
+                      layer.description
+                    }
+                  </p>
+                </div>
+
+                <span className="about-layer-index">
+                  0
+                  {index +
+                    1}
                 </span>
-
-                <p>
-                  {layer.description}
-                </p>
-              </div>
-
-              <span className="about-layer-index">
-                0{index + 1}
-              </span>
-            </motion.div>
-          );
-        })}
+              </motion.div>
+            );
+          }
+        )}
 
         <div className="about-world-label about-world-label-top">
           <span className="about-world-label-line" />
+
           DIGITAL PRODUCT ARCHITECTURE
         </div>
 
         <div className="about-live">
           <span className="about-live-dot" />
+
           BUILDING DIGITAL EXPERIENCES
         </div>
 
         <div className="about-coordinate">
-          <span>52° / 04'</span>
-          <span>PRODUCT / FRONTEND</span>
+          <span>
+            52° / 04'
+          </span>
+
+          <span>
+            PRODUCT / FRONTEND
+          </span>
         </div>
 
         <div className="about-world-index">
-          <span>01</span>
+          <span>
+            01
+          </span>
+
           <span className="about-world-index-line" />
-          <span>03</span>
+
+          <span>
+            03
+          </span>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

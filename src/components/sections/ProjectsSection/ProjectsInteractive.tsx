@@ -1,10 +1,14 @@
+
 "use client";
 
 import {
+  useEffect,
   useMemo,
+  useRef,
   useState,
-  type PointerEvent,
   type KeyboardEvent,
+  type PointerEvent,
+  type TouchEvent,
 } from "react";
 
 import Image from "next/image";
@@ -16,6 +20,7 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -48,10 +53,13 @@ export default function ProjectsInteractive() {
   const reducedMotion = useReducedMotion();
 
   const visibleProjects = useMemo(() => {
-    if (activeFilter === "all") return projects;
+    if (activeFilter === "all") {
+      return projects;
+    }
 
     return projects.filter(
-      (project) => project.category === activeFilter
+      (project) =>
+        project.category === activeFilter
     );
   }, [activeFilter]);
 
@@ -64,19 +72,29 @@ export default function ProjectsInteractive() {
           aria-label="تصفية المشاريع حسب التصنيف"
         >
           {filters.map((filter) => {
-            const isActive = activeFilter === filter.id;
+            const isActive =
+              activeFilter === filter.id;
 
             return (
-              <button
+              <motion.button
                 key={filter.id}
                 type="button"
                 className={`projects-filter-button ${
                   isActive ? "is-active" : ""
                 }`}
                 aria-pressed={isActive}
-                onClick={() => setActiveFilter(filter.id)}
+                onClick={() =>
+                  setActiveFilter(filter.id)
+                }
+                whileTap={
+                  reducedMotion
+                    ? undefined
+                    : { scale: 0.96 }
+                }
               >
-                <span>{filter.label}</span>
+                <span>
+                  {filter.label}
+                </span>
 
                 {isActive && (
                   <motion.span
@@ -89,16 +107,23 @@ export default function ProjectsInteractive() {
                     }}
                   />
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
-        <div className="projects-count-wrap" aria-live="polite">
-          <span className="projects-count-label">SHOWING</span>
+        <div
+          className="projects-count-wrap"
+          aria-live="polite"
+        >
+          <span className="projects-count-label">
+            SHOWING
+          </span>
 
           <span className="projects-count">
-            {String(visibleProjects.length).padStart(2, "0")}
+            {String(
+              visibleProjects.length
+            ).padStart(2, "0")}
           </span>
 
           <span className="projects-count-label">
@@ -116,14 +141,18 @@ export default function ProjectsInteractive() {
           mode="popLayout"
           initial={false}
         >
-          {visibleProjects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              reducedMotion={Boolean(reducedMotion)}
-            />
-          ))}
+          {visibleProjects.map(
+            (project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                reducedMotion={Boolean(
+                  reducedMotion
+                )}
+              />
+            )
+          )}
         </AnimatePresence>
       </motion.div>
 
@@ -132,7 +161,9 @@ export default function ProjectsInteractive() {
         aria-hidden="true"
       >
         <span />
-        <span>END OF SELECTED WORK</span>
+        <span>
+          END OF SELECTED WORK
+        </span>
         <span />
       </div>
     </div>
@@ -150,50 +181,390 @@ function ProjectCard({
   index,
   reducedMotion,
 }: ProjectCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [imageFailed, setImageFailed] =
+    useState(false);
 
-  const pointerX = useMotionValue(50);
-  const pointerY = useMotionValue(50);
+  const cardRef =
+    useRef<HTMLElement>(null);
 
-  const rawRotateX = useTransform(
-    pointerY,
-    [0, 100],
-    [4.5, -4.5]
-  );
+  /*
+   * Shared interaction values.
+   *
+   * Mouse, touch and gyroscope all drive
+   * these same values.
+   */
+  const pointerX =
+    useMotionValue(50);
 
-  const rawRotateY = useTransform(
+  const pointerY =
+    useMotionValue(50);
+
+  /*
+   * Detect coarse / touch devices.
+   */
+  const [isTouchDevice, setIsTouchDevice] =
+    useState(false);
+
+  useEffect(() => {
+    const mediaQuery =
+      window.matchMedia(
+        "(pointer: coarse)"
+      );
+
+    const updatePointerMode = () => {
+      setIsTouchDevice(
+        mediaQuery.matches
+      );
+    };
+
+    updatePointerMode();
+
+    mediaQuery.addEventListener(
+      "change",
+      updatePointerMode
+    );
+
+    return () => {
+      mediaQuery.removeEventListener(
+        "change",
+        updatePointerMode
+      );
+    };
+  }, []);
+
+  /*
+   * Scroll-linked depth.
+   *
+   * The card gets a very subtle 3D shift
+   * while moving through the viewport.
+   */
+  const { scrollYProgress } =
+    useScroll({
+      target: cardRef,
+      offset: [
+        "start end",
+        "end start",
+      ],
+    });
+
+  const scrollRotateX =
+    useTransform(
+      scrollYProgress,
+      [0, 0.5, 1],
+      [1.4, 0, -1.4]
+    );
+
+  const scrollRotateY =
+    useTransform(
+      scrollYProgress,
+      [0, 0.5, 1],
+      [-1.6, 0, 1.6]
+    );
+
+  const scrollDepth =
+    useTransform(
+      scrollYProgress,
+      [0, 0.5, 1],
+      [10, 0, -10]
+    );
+
+  /*
+   * Pointer-based rotation.
+   *
+   * This preserves the original desktop
+   * behavior.
+   */
+  const rawRotateX =
+    useTransform(
+      pointerY,
+      [0, 100],
+      [4.5, -4.5]
+    );
+
+  const rawRotateY =
+    useTransform(
+      pointerX,
+      [0, 100],
+      [-5.5, 5.5]
+    );
+
+  const pointerRotateX =
+    useSpring(
+      rawRotateX,
+      {
+        stiffness: 170,
+        damping: 24,
+        mass: 0.65,
+      }
+    );
+
+  const pointerRotateY =
+    useSpring(
+      rawRotateY,
+      {
+        stiffness: 170,
+        damping: 24,
+        mass: 0.65,
+      }
+    );
+
+  /*
+   * Combine pointer / gyro rotation
+   * with scroll depth.
+   */
+  const rotateX =
+    useTransform(
+      [
+        pointerRotateX,
+        scrollRotateX,
+      ],
+      ([pointer, scroll]) =>
+        Number(pointer) +
+        Number(scroll)
+    );
+
+  const rotateY =
+    useTransform(
+      [
+        pointerRotateY,
+        scrollRotateY,
+      ],
+      ([pointer, scroll]) =>
+        Number(pointer) +
+        Number(scroll)
+    );
+
+  /*
+   * Spotlight follows the same pointer
+   * values used by the 3D rotation.
+   */
+  const spotlight =
+    useMotionTemplate`
+      radial-gradient(
+        360px circle at
+        ${pointerX}% ${pointerY}%,
+        rgba(104, 99, 255, 0.19),
+        rgba(6, 182, 212, 0.07) 35%,
+        transparent 72%
+      )
+    `;
+
+  /*
+   * Device orientation.
+   *
+   * iOS requires permission from a user gesture.
+   * Other browsers can listen directly.
+   */
+  useEffect(() => {
+    if (
+      !isTouchDevice ||
+      reducedMotion
+    ) {
+      return;
+    }
+
+    const orientationClass =
+      window.DeviceOrientationEvent;
+
+    if (!orientationClass) {
+      return;
+    }
+
+    const requestPermission =
+      (
+        orientationClass as typeof DeviceOrientationEvent & {
+          requestPermission?: () => Promise<
+            "granted" | "denied"
+          >;
+        }
+      ).requestPermission;
+
+    const handleOrientation = (
+      event: DeviceOrientationEvent
+    ) => {
+      const gamma =
+        event.gamma ?? 0;
+
+      const beta =
+        event.beta ?? 45;
+
+      /*
+       * Keep the effect intentionally subtle.
+       */
+      const x = Math.max(
+        -0.5,
+        Math.min(
+          0.5,
+          gamma / 38
+        )
+      );
+
+      const y = Math.max(
+        -0.5,
+        Math.min(
+          0.5,
+          (beta - 45) / 38
+        )
+      );
+
+      /*
+       * Convert from -0.5..0.5
+       * into the card's 0..100 range.
+       */
+      pointerX.set(
+        50 + x * 50
+      );
+
+      pointerY.set(
+        50 + y * 50
+      );
+    };
+
+    /*
+     * iOS Safari.
+     */
+    if (
+      typeof requestPermission ===
+      "function"
+    ) {
+      let requested = false;
+
+      const handleFirstTouch = () => {
+        if (requested) {
+          return;
+        }
+
+        requested = true;
+
+        requestPermission()
+          .then((permission) => {
+            if (
+              permission ===
+              "granted"
+            ) {
+              window.addEventListener(
+                "deviceorientation",
+                handleOrientation,
+                true
+              );
+            }
+          })
+          .catch(() => {
+            /*
+             * Touch drag remains
+             * available as fallback.
+             */
+          });
+      };
+
+      window.addEventListener(
+        "touchstart",
+        handleFirstTouch,
+        {
+          passive: true,
+          once: true,
+        }
+      );
+
+      return () => {
+        window.removeEventListener(
+          "touchstart",
+          handleFirstTouch
+        );
+
+        window.removeEventListener(
+          "deviceorientation",
+          handleOrientation,
+          true
+        );
+      };
+    }
+
+    /*
+     * Android / browsers without
+     * explicit permission.
+     */
+    window.addEventListener(
+      "deviceorientation",
+      handleOrientation,
+      true
+    );
+
+    return () => {
+      window.removeEventListener(
+        "deviceorientation",
+        handleOrientation,
+        true
+      );
+    };
+  }, [
+    isTouchDevice,
+    reducedMotion,
     pointerX,
-    [0, 100],
-    [-5.5, 5.5]
-  );
+    pointerY,
+  ]);
 
-  const rotateX = useSpring(rawRotateX, {
-    stiffness: 170,
-    damping: 24,
-    mass: 0.65,
-  });
+  /*
+   * Touch drag fallback.
+   */
+  const handleTouchMove = (
+    event: TouchEvent<HTMLElement>
+  ) => {
+    if (!cardRef.current) {
+      return;
+    }
 
-  const rotateY = useSpring(rawRotateY, {
-    stiffness: 170,
-    damping: 24,
-    mass: 0.65,
-  });
+    const touch =
+      event.touches[0];
 
-  const spotlight = useMotionTemplate`
-    radial-gradient(
-      360px circle at ${pointerX}% ${pointerY}%,
-      rgba(104, 99, 255, 0.19),
-      rgba(6, 182, 212, 0.07) 35%,
-      transparent 72%
-    )
-  `;
+    if (!touch) {
+      return;
+    }
 
+    const rect =
+      cardRef.current.getBoundingClientRect();
+
+    const x = Math.max(
+      0,
+      Math.min(
+        100,
+        ((touch.clientX -
+          rect.left) /
+          rect.width) *
+          100
+      )
+    );
+
+    const y = Math.max(
+      0,
+      Math.min(
+        100,
+        ((touch.clientY -
+          rect.top) /
+          rect.height) *
+          100
+      )
+    );
+
+    pointerX.set(x);
+    pointerY.set(y);
+  };
+
+  const handleTouchEnd = () => {
+    pointerX.set(50);
+    pointerY.set(50);
+  };
+
+  /*
+   * Original desktop mouse interaction.
+   */
   const handlePointerMove = (
     event: PointerEvent<HTMLElement>
   ) => {
     if (
       reducedMotion ||
-      event.pointerType === "touch"
+      event.pointerType ===
+        "touch"
     ) {
       return;
     }
@@ -202,44 +573,58 @@ function ProjectCard({
       event.currentTarget.getBoundingClientRect();
 
     const x =
-      ((event.clientX - rect.left) / rect.width) *
+      ((event.clientX -
+        rect.left) /
+        rect.width) *
       100;
 
     const y =
-      ((event.clientY - rect.top) / rect.height) *
+      ((event.clientY -
+        rect.top) /
+        rect.height) *
       100;
 
     pointerX.set(x);
     pointerY.set(y);
   };
 
-  const handlePointerLeave = () => {
-    pointerX.set(50);
-    pointerY.set(50);
-  };
+  const handlePointerLeave =
+    () => {
+      pointerX.set(50);
+      pointerY.set(50);
+    };
 
-  const handleCardClick = () => {
-    if (!project.href) return;
+  const handleCardClick =
+    () => {
+      if (!project.href) {
+        return;
+      }
 
-    window.location.href = project.href;
-  };
+      window.location.href =
+        project.href;
+    };
 
   const handleCardKeyDown = (
     event: KeyboardEvent<HTMLElement>
   ) => {
-    if (!project.href) return;
+    if (!project.href) {
+      return;
+    }
 
     if (
       event.key === "Enter" ||
       event.key === " "
     ) {
       event.preventDefault();
-      window.location.href = project.href;
+
+      window.location.href =
+        project.href;
     }
   };
 
   return (
     <motion.article
+      ref={cardRef}
       layout
       initial={
         reducedMotion
@@ -250,10 +635,14 @@ function ProjectCard({
               scale: 0.975,
             }
       }
-      animate={{
+      whileInView={{
         opacity: 1,
         y: 0,
         scale: 1,
+      }}
+      viewport={{
+        once: true,
+        amount: 0.1,
       }}
       exit={
         reducedMotion
@@ -270,21 +659,29 @@ function ProjectCard({
           stiffness: 280,
           damping: 30,
         },
+
         opacity: {
-          duration: 0.3,
+          duration: 0.5,
         },
+
         y: {
-          duration: 0.55,
+          duration: 0.7,
           delay: reducedMotion
             ? 0
             : Math.min(
                 index * 0.045,
                 0.36
               ),
-          ease: [0.22, 1, 0.36, 1],
+          ease: [
+            0.22,
+            1,
+            0.36,
+            1,
+          ],
         },
+
         scale: {
-          duration: 0.45,
+          duration: 0.55,
         },
       }}
       className={`project-card project-card-${project.size} ${
@@ -292,14 +689,49 @@ function ProjectCard({
           ? "project-card-clickable"
           : ""
       }`}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
-      role={project.href ? "link" : undefined}
-      tabIndex={project.href ? 0 : undefined}
+      onPointerMove={
+        handlePointerMove
+      }
+      onPointerLeave={
+        handlePointerLeave
+      }
+      onTouchMove={
+        handleTouchMove
+      }
+      onTouchEnd={
+        handleTouchEnd
+      }
+      onTouchCancel={
+        handleTouchEnd
+      }
+      onClick={
+        handleCardClick
+      }
+      onKeyDown={
+        handleCardKeyDown
+      }
+      role={
+        project.href
+          ? "link"
+          : undefined
+      }
+      tabIndex={
+        project.href
+          ? 0
+          : undefined
+      }
+      whileTap={
+        project.href &&
+        !reducedMotion
+          ? {
+              scale: 0.97,
+            }
+          : undefined
+      }
       style={{
         perspective: 1400,
+        touchAction:
+          "pan-y",
       }}
     >
       <motion.div
@@ -310,18 +742,20 @@ function ProjectCard({
             : {
                 rotateX,
                 rotateY,
+                y: scrollDepth,
                 transformStyle:
                   "preserve-3d",
               }
         }
       >
-      <motion.div
-  className="project-card-spotlight"
-  style={{
-    background: spotlight,
-  }}
-  aria-hidden="true"
-/>
+        <motion.div
+          className="project-card-spotlight"
+          style={{
+            background:
+              spotlight,
+          }}
+          aria-hidden="true"
+        />
 
         <div className="project-card-top">
           <span className="project-number">
@@ -345,7 +779,9 @@ function ProjectCard({
             {!imageFailed &&
             project.image ? (
               <Image
-                src={project.image}
+                src={
+                  project.image
+                }
                 alt={`${project.title} — ${project.subtitle}`}
                 fill
                 sizes="
@@ -355,18 +791,20 @@ function ProjectCard({
                 "
                 className="project-image"
                 onError={() =>
-                  setImageFailed(true)
+                  setImageFailed(
+                    true
+                  )
                 }
               />
             ) : (
               <ProjectImageFallback
-                project={project}
+                project={
+                  project
+                }
               />
             )}
 
-            <div
-              className="project-image-overlay"
-            />
+            <div className="project-image-overlay" />
 
             <div className="project-image-ui">
               <span>
@@ -379,7 +817,8 @@ function ProjectCard({
             </div>
 
             <span className="project-image-index">
-              {project.number} / 12
+              {project.number}{" "}
+              / 12
             </span>
           </div>
         </div>
@@ -405,9 +844,17 @@ function ProjectCard({
               aria-label="التقنيات المستخدمة"
             >
               {project.technologies.map(
-                (technology) => (
-                  <span key={technology}>
-                    {technology}
+                (
+                  technology
+                ) => (
+                  <span
+                    key={
+                      technology
+                    }
+                  >
+                    {
+                      technology
+                    }
                   </span>
                 )
               )}
@@ -415,10 +862,14 @@ function ProjectCard({
 
             {project.href ? (
               <Link
-                href={project.href}
+                href={
+                  project.href
+                }
                 className="project-view-button"
                 aria-label={`عرض مشروع ${project.title}`}
-                onClick={(event) =>
+                onClick={(
+                  event
+                ) =>
                   event.stopPropagation()
                 }
               >
@@ -427,8 +878,12 @@ function ProjectCard({
                 </span>
 
                 <MoveUpRight
-                  size={15}
-                  strokeWidth={1.5}
+                  size={
+                    15
+                  }
+                  strokeWidth={
+                    1.5
+                  }
                 />
               </Link>
             ) : (
@@ -445,8 +900,12 @@ function ProjectCard({
           aria-hidden="true"
         >
           <ArrowUpLeft
-            size={17}
-            strokeWidth={1.5}
+            size={
+              17
+            }
+            strokeWidth={
+              1.5
+            }
           />
         </div>
 

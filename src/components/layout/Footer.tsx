@@ -146,7 +146,7 @@ export default function Footer() {
               href="mailto:hello@hasansaqour.dev"
               className="footer-email"
             >
-              hello@hasansaqour.dev
+              hasansakkour51@gmail.com
               <ArrowUpRight
                 size={12}
               />

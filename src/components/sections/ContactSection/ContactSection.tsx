@@ -7,19 +7,19 @@ import "./ContactSection.css";
 const contactLinks = [
   {
     label: "EMAIL",
-    value: "hello@hasansaqour.dev",
-    href: "mailto:hello@hasansaqour.dev",
+    value: "hasansakkour51@gmail.com",
+    href: "mailto:hasansakkour51@gmail.com",
     external: false,
   },
   {
     label: "LINKEDIN",
-    value: "Add your LinkedIn profile",
+    value: "https://www.linkedin.com/in/hasan-saqour-03480230b/",
     href: null,
     external: false,
   },
   {
     label: "GITHUB",
-    value: "Add your GitHub profile",
+    value: "https://github.com/hasansakkour51-dotcom",
     href: null,
     external: false,
   },
