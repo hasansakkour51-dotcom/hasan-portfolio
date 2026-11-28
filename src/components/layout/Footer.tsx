@@ -19,11 +19,11 @@ const footerLinks = [
 const socialLinks = [
   {
     label: "LINKEDIN",
-    href: null,
+    href: "https://www.linkedin.com/in/hasan-saqour-03480230b/",
   },
   {
     label: "GITHUB",
-    href: null,
+    href: "https://github.com/hasansakkour51-dotcom",
   },
 ];
 
@@ -135,7 +135,7 @@ export default function Footer() {
                     <span>{link.label}</span>
 
                     <span className="footer-coming-soon">
-                      ADD PROFILE
+                    https://www.linkedin.com/in/hasan-saqour-03480230b/
                     </span>
                   </div>
                 )
@@ -143,7 +143,7 @@ export default function Footer() {
             </div>
 
             <a
-              href="mailto:hello@hasansaqour.dev"
+              href="mailto:hasansakkour51@gmail.com"
               className="footer-email"
             >
               hasansakkour51@gmail.com
