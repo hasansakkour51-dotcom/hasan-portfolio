@@ -1,0 +1,105 @@
+.custom-cursor {
+    position: fixed;
+  
+    top: 0;
+    left: 0;
+  
+    z-index: 9999;
+  
+    width: 1px;
+    height: 1px;
+  
+    pointer-events: none;
+  
+    opacity: 0;
+  
+    transform:
+      translate(-50%, -50%);
+  
+    transition:
+      opacity 0.3s ease;
+  }
+  
+  .custom-cursor.is-visible {
+    opacity: 1;
+  }
+  
+  .custom-cursor-dot {
+    position: absolute;
+  
+    top: 0;
+    left: 0;
+  
+    width: 5px;
+    height: 5px;
+  
+    transform:
+      translate(-50%, -50%);
+  
+    border-radius: 50%;
+  
+    background:
+      #ffffff;
+  
+    box-shadow:
+      0 0 12px
+      rgba(129, 140, 248, 0.8);
+  }
+  
+  .custom-cursor-ring {
+    position: absolute;
+  
+    top: 0;
+    left: 0;
+  
+    width: 34px;
+    height: 34px;
+  
+    transform:
+      translate(-50%, -50%);
+  
+    border:
+      1px solid
+      rgba(255, 255, 255, 0.3);
+  
+    border-radius: 50%;
+  
+    background:
+      rgba(255, 255, 255, 0.015);
+  
+    transition:
+      width 0.35s
+        cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.35s
+        cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease,
+      background 0.35s ease;
+  }
+  
+  .custom-cursor.is-hovering
+    .custom-cursor-ring {
+    width: 58px;
+    height: 58px;
+  
+    border-color:
+      rgba(129, 140, 248, 0.55);
+  
+    background:
+      rgba(99, 102, 241, 0.07);
+  
+    box-shadow:
+      0 0 35px
+      rgba(99, 102, 241, 0.1);
+  }
+  
+  @media (hover: none) {
+    .custom-cursor {
+      display: none;
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .custom-cursor {
+      display: none;
+    }
+  }

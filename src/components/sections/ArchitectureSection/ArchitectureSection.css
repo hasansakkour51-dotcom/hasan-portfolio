@@ -1,0 +1,1241 @@
+
+/* =========================================================
+   ARCHITECTURE SECTION
+   Dark cinematic engineering section
+========================================================= */
+
+.architecture-section {
+    --architecture-indigo: #625cff;
+    --architecture-cyan: #42d9ef;
+    --architecture-muted: #9293a5;
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    width: 100%;
+    min-height: 100svh;
+    padding: 125px 5.2vw 105px;
+    overflow: clip;
+    color: #f4f3fb;
+    background:
+      radial-gradient(
+        ellipse at 76% 34%,
+        rgba(43, 35, 155, 0.12),
+        transparent 42%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(5, 5, 10, 0.18),
+        rgba(5, 5, 10, 0.48)
+      );
+  }
+  
+  .architecture-section *,
+  .architecture-section *::before,
+  .architecture-section *::after {
+    box-sizing: border-box;
+  }
+  
+  .architecture-section-noise {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.12;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  }
+  
+  .architecture-container {
+    position: relative;
+    width: min(100%, 1580px);
+    margin-inline: auto;
+  }
+  
+  /* -------------------------
+     Heading
+  ------------------------- */
+  
+  .architecture-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    align-items: center;
+    gap: clamp(45px, 8vw, 130px);
+    margin-bottom: 66px;
+  }
+  
+  .architecture-intro {
+    max-width: 600px;
+    padding-top: 32px;
+  }
+  
+  .architecture-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #b6b5c7;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+  }
+  
+  .architecture-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--architecture-cyan);
+    box-shadow: 0 0 13px rgba(66, 217, 239, 0.9);
+  }
+  
+  .architecture-kicker-line {
+    width: 45px;
+    height: 1px;
+    margin-left: 5px;
+    background: linear-gradient(
+      90deg,
+      rgba(98, 92, 255, 0.9),
+      transparent
+    );
+  }
+  
+  .architecture-intro > p {
+    max-width: 570px;
+    margin: 28px 0 25px;
+    color: #c1c0cc;
+    font-family: var(--font-cairo), sans-serif;
+    font-size: clamp(15px, 1.15vw, 18px);
+    font-weight: 400;
+    line-height: 2.15;
+    text-align: right;
+  }
+  
+  .architecture-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(111, 108, 255, 0.48);
+    color: #e4e3f0;
+    font-family: var(--font-cairo), sans-serif;
+    font-size: 13px;
+    text-decoration: none;
+    transition:
+      color 0.25s ease,
+      border-color 0.25s ease,
+      gap 0.25s ease;
+  }
+  
+  .architecture-text-link:hover {
+    gap: 15px;
+    border-color: var(--architecture-cyan);
+    color: var(--architecture-cyan);
+  }
+  
+  .architecture-title-wrap {
+    position: relative;
+    text-align: right;
+  }
+  
+  .architecture-index {
+    display: block;
+    margin-bottom: 19px;
+    color: #66677b;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.8px;
+  }
+  
+  .architecture-title-wrap h2 {
+    margin: 0;
+    color: #f0eff7;
+    font-family: var(--font-cairo), sans-serif;
+    font-size: clamp(43px, 5.5vw, 82px);
+    font-weight: 800;
+    line-height: 1.23;
+    letter-spacing: -2.7px;
+  }
+  
+  .architecture-title-wrap h2 > span {
+    color: transparent;
+    background: linear-gradient(
+      105deg,
+      #a49aff 5%,
+      #7279ff 48%,
+      #42d9ef 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+  
+  .architecture-title-decoration {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px;
+    margin-top: 21px;
+  }
+  
+  .architecture-title-decoration span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    border-radius: 4px;
+    background: #7771ff;
+  }
+  
+  .architecture-title-decoration span:nth-child(2) {
+    width: 9px;
+    background: #42d9ef;
+  }
+  
+  .architecture-title-decoration span:nth-child(3) {
+    width: 4px;
+    background: rgba(66, 217, 239, 0.4);
+  }
+  
+  /* -------------------------
+     Main system panel
+  ------------------------- */
+  
+  .architecture-system-panel {
+    position: relative;
+    min-height: 565px;
+    overflow: hidden;
+    border: 1px solid rgba(190, 188, 226, 0.13);
+    border-radius: 34px;
+    background:
+      radial-gradient(
+        ellipse at 71% 28%,
+        rgba(47, 42, 154, 0.17),
+        transparent 43%
+      ),
+      radial-gradient(
+        ellipse at 28% 100%,
+        rgba(20, 118, 151, 0.09),
+        transparent 42%
+      ),
+      linear-gradient(
+        135deg,
+        rgba(22, 21, 33, 0.74),
+        rgba(8, 8, 16, 0.68)
+      );
+    box-shadow:
+      0 35px 100px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  
+  .architecture-panel-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(138, 137, 183, 0.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(138, 137, 183, 0.075) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(
+      120deg,
+      transparent 0%,
+      black 35%,
+      black 85%,
+      transparent 100%
+    );
+  }
+  
+  .architecture-panel-glow {
+    position: absolute;
+    top: 4%;
+    right: 12%;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: rgba(48, 47, 255, 0.09);
+    filter: blur(100px);
+  }
+  
+  .architecture-panel-header {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 31px 40px;
+  }
+  
+  .architecture-system-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #a4a4b7;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+  }
+  
+  .architecture-status-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--architecture-cyan);
+    box-shadow: 0 0 12px rgba(66, 217, 239, 0.85);
+  }
+  
+  .architecture-status-divider {
+    color: #444457;
+  }
+  
+  .architecture-status-muted {
+    color: #555568;
+  }
+  
+  .architecture-panel-coordinate {
+    display: flex;
+    gap: 20px;
+    color: #66667a;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+  
+  /* -------------------------
+     Interactive stage
+  ------------------------- */
+  
+  .architecture-system-stage {
+    position: absolute;
+    inset: 75px 0 80px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  
+  .architecture-orbit {
+    position: absolute;
+    top: 42%;
+    left: 67%;
+    border: 1px solid rgba(147, 143, 222, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .architecture-orbit-one {
+    width: 380px;
+    height: 190px;
+    transform: translate(-50%, -50%) rotate(-31deg);
+  }
+  
+  .architecture-orbit-two {
+    width: 450px;
+    height: 225px;
+    border-color: rgba(66, 217, 239, 0.23);
+    transform: translate(-50%, -50%) rotate(31deg);
+  }
+  
+  .architecture-orbit-three {
+    width: 510px;
+    height: 510px;
+    border-color: rgba(146, 140, 223, 0.13);
+  }
+  
+  .architecture-orbit-point {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: block;
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: #a6a0ff;
+    box-shadow: 0 0 18px rgba(140, 130, 255, 0.95);
+  }
+  
+  .architecture-orbit-two .architecture-orbit-point {
+    background: var(--architecture-cyan);
+    box-shadow: 0 0 18px rgba(66, 217, 239, 0.9);
+  }
+  
+  .architecture-orbit-center {
+    position: absolute;
+    top: 87%;
+    left: 47%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 220px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+  
+  .architecture-center-icon {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+    margin-bottom: 5px;
+    border: 1px solid rgba(154, 148, 255, 0.26);
+    border-radius: 18px;
+    color: #a6a0ff;
+    background: linear-gradient(
+      145deg,
+      rgba(116, 105, 255, 0.17),
+      rgba(36, 34, 78, 0.35)
+    );
+    box-shadow:
+      0 0 35px rgba(87, 77, 255, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  
+  .architecture-center-overline {
+    color: #77778c;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+  }
+  
+  .architecture-orbit-center strong {
+    color: #f2f1ff;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+  }
+  
+  .architecture-center-caption {
+    color: #77778b;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 7px;
+    letter-spacing: 1.7px;
+  }
+  
+  /* -------------------------
+     Technology nodes
+  ------------------------- */
+  
+  .architecture-tech-node {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 128px;
+    padding: 13px 15px;
+    border: 1px solid rgba(159, 156, 210, 0.18);
+    border-radius: 14px;
+    background: rgba(11, 11, 23, 0.83);
+    box-shadow:
+      0 14px 35px rgba(0, 0, 0, 0.23),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    pointer-events: auto;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  
+  .architecture-tech-node:hover {
+    border-color: rgba(106, 102, 255, 0.55);
+    box-shadow: 0 15px 40px rgba(73, 63, 255, 0.13);
+  }
+  
+  .architecture-tech-node-react {
+    top: 35%;
+    left: 19%;
+  }
+  
+  .architecture-tech-node-next {
+    top: 48%;
+    right: 16%;
+  }
+  
+  .architecture-tech-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgba(116, 109, 255, 0.23);
+    border-radius: 10px;
+    color: #9d97ff;
+    background: rgba(101, 91, 255, 0.1);
+  }
+  
+  .architecture-tech-node > div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .architecture-tech-node strong {
+    color: #e6e5f1;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  
+  .architecture-tech-node > div:nth-child(2) span {
+    color: #77778a;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 7px;
+    letter-spacing: 1.1px;
+  }
+  
+  .architecture-node-signal {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--architecture-cyan);
+    box-shadow: 0 0 10px rgba(66, 217, 239, 0.8);
+  }
+  
+  .architecture-connection {
+    position: absolute;
+    height: 1px;
+    opacity: 0.45;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(111, 104, 255, 0.7),
+      transparent
+    );
+    transform-origin: left center;
+  }
+  
+  .connection-one {
+    top: 45%;
+    left: 27%;
+    width: 210px;
+    transform: rotate(12deg);
+  }
+  
+  .connection-two {
+    top: 57%;
+    right: 23%;
+    width: 180px;
+    transform: rotate(-17deg);
+  }
+  
+  .connection-three {
+    top: 72%;
+    left: 43%;
+    width: 180px;
+    transform: rotate(75deg);
+    opacity: 0.22;
+  }
+  
+  /* -------------------------
+     Floating labels
+  ------------------------- */
+  
+  .architecture-floating-label {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #8e8da5;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+  }
+  
+  .architecture-label-top {
+    top: 9%;
+    left: 42%;
+  }
+  
+  .architecture-label-top svg {
+    color: var(--architecture-cyan);
+  }
+  
+  .architecture-label-bottom {
+    right: 8%;
+    bottom: 8%;
+  }
+  
+  .architecture-label-bottom svg {
+    color: #9c95ff;
+  }
+  
+  .architecture-label-line {
+    width: 30px;
+    height: 1px;
+    background: rgba(126, 119, 255, 0.65);
+  }
+  
+  /* -------------------------
+     Panel footer
+  ------------------------- */
+  
+  .architecture-panel-footer {
+    position: absolute;
+    right: 40px;
+    bottom: 0;
+    left: 40px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    min-height: 92px;
+    border-top: 1px solid rgba(166, 162, 211, 0.12);
+  }
+  
+  .architecture-panel-footer-title {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  
+  .architecture-panel-footer-title > span {
+    color: #74748a;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  
+  .architecture-panel-footer-title strong {
+    color: #d7d6e5;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  .architecture-layer-list {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .architecture-layer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid rgba(159, 156, 210, 0.13);
+    border-radius: 9px;
+    color: #9c9bae;
+    background: rgba(13, 13, 25, 0.55);
+  }
+  
+  .architecture-layer svg {
+    color: #9b94ff;
+  }
+  
+  .architecture-layer > span:last-child {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  
+  .architecture-layer-number {
+    color: #626277;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+  }
+  
+  /* -------------------------
+     Panel decoration
+  ------------------------- */
+  
+  .architecture-panel-corner {
+    position: absolute;
+    z-index: 6;
+    width: 19px;
+    height: 19px;
+    pointer-events: none;
+  }
+  
+  .corner-top-left {
+    top: -1px;
+    left: 30px;
+    border-top: 1px solid rgba(83, 218, 239, 0.75);
+    border-left: 1px solid rgba(83, 218, 239, 0.75);
+  }
+  
+  .corner-bottom-right {
+    right: 30px;
+    bottom: -1px;
+    border-right: 1px solid rgba(120, 111, 255, 0.75);
+    border-bottom: 1px solid rgba(120, 111, 255, 0.75);
+  }
+  
+  .architecture-panel-side-index {
+    position: absolute;
+    top: 50%;
+    right: 17px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #66657b;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+    transform: translateY(-50%);
+  }
+  
+  .architecture-panel-side-index span:nth-child(2) {
+    width: 1px;
+    height: 45px;
+    background: linear-gradient(
+      180deg,
+      #6b63ff,
+      rgba(66, 217, 239, 0.2)
+    );
+  }
+  
+  /* -------------------------
+     Technology rail
+  ------------------------- */
+  
+  .architecture-tech-rail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  
+  .architecture-rail-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 43px;
+    padding: 0 15px;
+    border: 1px solid rgba(160, 157, 205, 0.13);
+    border-radius: 11px;
+    color: #a9a8bb;
+    background: rgba(12, 12, 22, 0.55);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      background 0.25s ease;
+  }
+  
+  .architecture-rail-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(102, 97, 255, 0.5);
+    background: rgba(39, 36, 85, 0.45);
+  }
+  
+  .architecture-rail-item > svg {
+    color: #9c96ff;
+  }
+  
+  .architecture-rail-name {
+    color: #d1d0df;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  
+  .architecture-rail-detail {
+    padding-left: 8px;
+    border-left: 1px solid rgba(155, 151, 198, 0.2);
+    color: #6f6f83;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+  
+  /* -------------------------
+     Principles
+  ------------------------- */
+  
+  .architecture-principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 75px;
+  }
+  
+  .architecture-principle {
+    position: relative;
+    min-height: 235px;
+    padding: 25px 27px 24px;
+    overflow: hidden;
+    border: 1px solid rgba(164, 161, 206, 0.13);
+    border-radius: 19px;
+    background: linear-gradient(
+      145deg,
+      rgba(23, 22, 38, 0.72),
+      rgba(9, 9, 17, 0.7)
+    );
+    transition:
+      transform 0.3s ease,
+      border-color 0.3s ease,
+      background 0.3s ease;
+  }
+  
+  .architecture-principle::before {
+    position: absolute;
+    top: 0;
+    left: 25px;
+    width: 45px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--architecture-indigo),
+      var(--architecture-cyan)
+    );
+    content: "";
+  }
+  
+  .architecture-principle:hover {
+    transform: translateY(-6px);
+    border-color: rgba(118, 111, 255, 0.38);
+    background: linear-gradient(
+      145deg,
+      rgba(35, 32, 67, 0.8),
+      rgba(10, 10, 20, 0.8)
+    );
+  }
+  
+  .architecture-principle-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+    color: #77758f;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+  
+  .architecture-principle-top svg {
+    color: #8e88ff;
+    transition: transform 0.25s ease;
+  }
+  
+  .architecture-principle:hover .architecture-principle-top svg {
+    transform: translate(3px, -3px);
+  }
+  
+  .architecture-principle h3 {
+    margin: 0 0 12px;
+    color: #eeedf6;
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  
+  .architecture-principle p {
+    max-width: 420px;
+    min-height: 66px;
+    margin: 0;
+    color: #a5a4b5;
+    font-family: var(--font-cairo), sans-serif;
+    font-size: 12px;
+    line-height: 1.95;
+  }
+  
+  .architecture-principle-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 20px;
+  }
+  
+  .architecture-principle-tags span {
+    padding: 6px 9px;
+    border: 1px solid rgba(145, 140, 202, 0.14);
+    border-radius: 6px;
+    color: #85849a;
+    background: rgba(255, 255, 255, 0.018);
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+  
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+  
+  @media (min-width: 1500px) {
+    .architecture-section {
+      padding-right: 7vw;
+      padding-left: 7vw;
+    }
+  
+    .architecture-system-panel {
+      min-height: 610px;
+    }
+  
+    .architecture-system-stage {
+      inset: 80px 0 85px;
+    }
+  }
+  
+  @media (max-width: 1100px) {
+    .architecture-section {
+      padding-right: 4vw;
+      padding-left: 4vw;
+    }
+  
+    .architecture-heading {
+      gap: 45px;
+    }
+  
+    .architecture-title-wrap h2 {
+      font-size: clamp(42px, 6vw, 66px);
+    }
+  
+    .architecture-system-panel {
+      min-height: 510px;
+    }
+  
+    .architecture-orbit {
+      left: 67%;
+    }
+  
+    .architecture-orbit-one {
+      width: 320px;
+      height: 160px;
+    }
+  
+    .architecture-orbit-two {
+      width: 370px;
+      height: 185px;
+    }
+  
+    .architecture-orbit-three {
+      width: 420px;
+      height: 420px;
+    }
+  
+    .architecture-tech-node-react {
+      left: 10%;
+    }
+  
+    .architecture-tech-node-next {
+      right: 9%;
+    }
+  
+    .architecture-panel-footer {
+      right: 25px;
+      left: 25px;
+    }
+  }
+  
+  @media (max-width: 760px) {
+    .architecture-section {
+      min-height: auto;
+      padding: 115px 20px 75px;
+    }
+  
+    .architecture-heading {
+      grid-template-columns: 1fr;
+      gap: 23px;
+      margin-bottom: 37px;
+    }
+  
+    .architecture-title-wrap {
+      grid-row: 1;
+    }
+  
+    .architecture-index {
+      margin-bottom: 12px;
+      font-size: 8px;
+    }
+  
+    .architecture-title-wrap h2 {
+      font-size: clamp(38px, 10vw, 58px);
+      line-height: 1.3;
+      letter-spacing: -1.7px;
+    }
+  
+    .architecture-title-decoration {
+      margin-top: 13px;
+    }
+  
+    .architecture-intro {
+      padding-top: 0;
+    }
+  
+    .architecture-intro > p {
+      margin: 10px 0 15px;
+      font-size: 14px;
+      line-height: 2;
+    }
+  
+    .architecture-system-panel {
+      min-height: 470px;
+      border-radius: 23px;
+    }
+  
+    .architecture-panel-header {
+      align-items: flex-start;
+      padding: 22px 19px;
+    }
+  
+    .architecture-system-status {
+      gap: 7px;
+      font-size: 7px;
+      letter-spacing: 1px;
+    }
+  
+    .architecture-status-muted,
+    .architecture-status-divider {
+      display: none;
+    }
+  
+    .architecture-panel-coordinate {
+      flex-direction: column;
+      gap: 5px;
+      font-size: 7px;
+      text-align: right;
+    }
+  
+    .architecture-system-stage {
+      inset: 75px 0 85px;
+    }
+  
+    .architecture-orbit {
+      top: 39%;
+      left: 50%;
+    }
+  
+    .architecture-orbit-one {
+      width: 250px;
+      height: 125px;
+    }
+  
+    .architecture-orbit-two {
+      width: 290px;
+      height: 145px;
+    }
+  
+    .architecture-orbit-three {
+      width: 315px;
+      height: 315px;
+    }
+  
+    .architecture-orbit-center {
+      top: 88%;
+      left: 50%;
+      width: 180px;
+    }
+  
+    .architecture-center-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+  
+    .architecture-center-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+  
+    .architecture-orbit-center strong {
+      font-size: 14px;
+    }
+  
+    .architecture-tech-node {
+      min-width: 108px;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
+    }
+  
+    .architecture-tech-node-react {
+      top: 17%;
+      left: 5%;
+    }
+  
+    .architecture-tech-node-next {
+      top: 57%;
+      right: 4%;
+    }
+  
+    .architecture-tech-icon {
+      width: 29px;
+      height: 29px;
+    }
+  
+    .architecture-tech-node strong {
+      font-size: 9px;
+    }
+  
+    .architecture-tech-node > div:nth-child(2) span {
+      font-size: 6px;
+    }
+  
+    .architecture-label-top {
+      top: 6%;
+      left: auto;
+      right: 8%;
+      font-size: 6px;
+    }
+  
+    .architecture-label-bottom {
+      right: auto;
+      bottom: 5%;
+      left: 8%;
+      font-size: 6px;
+    }
+  
+    .architecture-connection {
+      display: none;
+    }
+  
+    .architecture-panel-footer {
+      right: 17px;
+      left: 17px;
+      min-height: 72px;
+    }
+  
+    .architecture-panel-footer-title > span {
+      font-size: 7px;
+    }
+  
+    .architecture-panel-footer-title strong {
+      max-width: 130px;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+  
+    .architecture-layer-list {
+      gap: 5px;
+    }
+  
+    .architecture-layer {
+      min-height: 32px;
+      gap: 5px;
+      padding: 0 7px;
+    }
+  
+    .architecture-layer svg {
+      width: 12px;
+      height: 12px;
+    }
+  
+    .architecture-layer-number {
+      display: none;
+    }
+  
+    .architecture-layer > span:last-child {
+      font-size: 6px;
+    }
+  
+    .architecture-panel-side-index {
+      display: none;
+    }
+  
+    .architecture-tech-rail {
+      justify-content: flex-start;
+      gap: 7px;
+      margin-top: 13px;
+    }
+  
+    .architecture-rail-item {
+      min-height: 37px;
+      gap: 6px;
+      padding: 0 9px;
+    }
+  
+    .architecture-rail-item > svg {
+      width: 13px;
+      height: 13px;
+    }
+  
+    .architecture-rail-name {
+      font-size: 8px;
+    }
+  
+    .architecture-rail-detail {
+      display: none;
+    }
+  
+    .architecture-principles {
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-top: 42px;
+    }
+  
+    .architecture-principle {
+      min-height: 0;
+      padding: 22px;
+      border-radius: 15px;
+    }
+  
+    .architecture-principle-top {
+      margin-bottom: 17px;
+    }
+  
+    .architecture-principle h3 {
+      font-size: 16px;
+    }
+  
+    .architecture-principle p {
+      min-height: 0;
+      font-size: 12px;
+    }
+  
+    .architecture-principle-tags {
+      margin-top: 15px;
+    }
+  }
+  
+  @media (max-width: 390px) {
+    .architecture-section {
+      padding-right: 15px;
+      padding-left: 15px;
+    }
+  
+    .architecture-system-panel {
+      min-height: 435px;
+    }
+  
+    .architecture-orbit-one {
+      width: 215px;
+      height: 108px;
+    }
+  
+    .architecture-orbit-two {
+      width: 250px;
+      height: 125px;
+    }
+  
+    .architecture-orbit-three {
+      width: 275px;
+      height: 275px;
+    }
+  
+    .architecture-tech-node-react {
+      left: 3%;
+    }
+  
+    .architecture-tech-node-next {
+      right: 2%;
+    }
+  
+    .architecture-panel-footer-title strong {
+      max-width: 105px;
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .architecture-principle,
+    .architecture-rail-item,
+    .architecture-tech-node,
+    .architecture-text-link {
+      transition: none;
+    }
+  }
+  
