@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -31,6 +30,13 @@ const SECTION_FLOW = [
   0.9,
   0.85,
 ];
+
+interface ParticleData {
+  speed: number;
+  phase: number;
+  depth: number;
+  drift: number;
+}
 
 function getSectionValue(
   position: number,
@@ -106,30 +112,8 @@ export default function ParticleField() {
       );
 
     const data =
-      Array.from(
-        {
-          length:
-            PARTICLE_COUNT,
-        },
-        () => ({
-          speed:
-            0.15 +
-            Math.random() *
-              0.45,
-
-          phase:
-            Math.random() *
-            Math.PI *
-            2,
-
-          depth:
-            Math.random(),
-
-          drift:
-            0.3 +
-            Math.random() *
-              0.7,
-        })
+      new Array<ParticleData>(
+        PARTICLE_COUNT
       );
 
     for (
@@ -179,6 +163,26 @@ export default function ParticleField() {
       base[
         index + 2
       ] = z;
+
+      data[i] = {
+        speed:
+          0.15 +
+          Math.random() *
+            0.45,
+
+        phase:
+          Math.random() *
+          Math.PI *
+          2,
+
+        depth:
+          Math.random(),
+
+        drift:
+          0.3 +
+          Math.random() *
+            0.7,
+      };
     }
 
     const particleGeometry =
@@ -195,8 +199,10 @@ export default function ParticleField() {
     return {
       geometry:
         particleGeometry,
+
       basePositions:
         base,
+
       particleData:
         data,
     };
@@ -204,9 +210,10 @@ export default function ParticleField() {
 
   useFrame(
     (state, delta) => {
-      if (
-        !pointsRef.current
-      ) {
+      const points =
+        pointsRef.current;
+
+      if (!points) {
         return;
       }
 
@@ -236,13 +243,8 @@ export default function ParticleField() {
         scroll * 4;
 
       /*
-       * Smooth the shared
+       * Smooth shared
        * interaction input.
-       *
-       * This works for:
-       * mouse
-       * touch
-       * gyro
        */
       const smoothing =
         1 -
@@ -263,7 +265,9 @@ export default function ParticleField() {
       );
 
       /*
-       * Section-aware behavior.
+       * Calculate section
+       * values only once per
+       * frame.
        */
       const spread =
         getSectionValue(
@@ -286,11 +290,41 @@ export default function ParticleField() {
         positionAttribute.array as Float32Array;
 
       /*
-       * Update particles
-       * directly in the
-       * BufferGeometry.
+       * Cache mouse values.
        *
-       * No React state.
+       * This avoids repeated
+       * ref/property lookups
+       * inside the 900-particle
+       * loop.
+       */
+      const currentMouseX =
+        mouse.current.x;
+
+      const currentMouseY =
+        mouse.current.y;
+
+      /*
+       * Precalculate values
+       * used by every particle.
+       */
+      const mouseXScale =
+        currentMouseX;
+
+      const mouseYScale =
+        currentMouseY;
+
+      const inverseX =
+        1 / 6.5;
+
+      const inverseY =
+        1 / 4.5;
+
+      /*
+       * Update particles.
+       *
+       * The visual formula remains
+       * the same, but we avoid
+       * sqrt() for every particle.
        */
       for (
         let i = 0;
@@ -322,30 +356,29 @@ export default function ParticleField() {
           ];
 
         /*
-         * Ambient particle
-         * motion.
+         * Ambient motion.
          */
+        const waveTime =
+          time *
+            particle.speed +
+          particle.phase;
+
         const waveX =
           Math.sin(
-            time *
-              particle.speed +
-              particle.phase
+            waveTime
           ) *
           0.12 *
           particle.drift;
 
         const waveY =
           Math.cos(
-            time *
-              particle.speed +
-              particle.phase
+            waveTime
           ) *
           0.16 *
           particle.drift;
 
         /*
-         * Scroll creates
-         * a depth drift.
+         * Scroll depth.
          */
         const scrollDrift =
           scroll *
@@ -357,43 +390,69 @@ export default function ParticleField() {
          * Interactive magnetic
          * response.
          */
-        const mouseDistanceX =
-          baseX /
-            6.5 -
-          mouse.current.x;
+        const distanceX =
+          baseX *
+            inverseX -
+          currentMouseX;
 
-        const mouseDistanceY =
-          baseY /
-            4.5 +
-          mouse.current.y;
+        const distanceY =
+          baseY *
+            inverseY +
+          currentMouseY;
 
-        const distance =
-          Math.sqrt(
-            mouseDistanceX *
-              mouseDistanceX +
-              mouseDistanceY *
-                mouseDistanceY
-          );
+        /*
+         * Instead of:
+         *
+         * sqrt(x² + y²)
+         *
+         * compare squared
+         * distance first.
+         *
+         * This avoids one expensive
+         * sqrt operation per particle.
+         */
+        const distanceSquared =
+          distanceX *
+            distanceX +
+          distanceY *
+            distanceY;
 
-        const magneticStrength =
-          Math.max(
-            0,
-            1 -
-              distance
-          ) *
-          0.16;
+        let magneticStrength =
+          0;
+
+        if (
+          distanceSquared <
+          1
+        ) {
+          /*
+           * sqrt is only calculated
+           * for particles actually
+           * inside the magnetic
+           * influence.
+           *
+           * Most particles skip it.
+           */
+          const distance =
+            Math.sqrt(
+              distanceSquared
+            );
+
+          magneticStrength =
+            (1 -
+              distance) *
+            0.16;
+        }
 
         const magneticX =
-          -mouseDistanceX *
+          -distanceX *
           magneticStrength;
 
         const magneticY =
-          -mouseDistanceY *
+          -distanceY *
           magneticStrength;
 
         /*
-         * Section-based
-         * expansion.
+         * Section expansion.
          */
         const sectionX =
           baseX *
@@ -403,13 +462,17 @@ export default function ParticleField() {
           baseY *
           spread;
 
+        /*
+         * Same final positions
+         * as before.
+         */
         positions[
           index
         ] =
           sectionX +
           waveX +
           magneticX +
-          mouse.current.x *
+          currentMouseX *
             particle.depth *
             0.12;
 
@@ -422,6 +485,9 @@ export default function ParticleField() {
           scrollDrift *
             0.08;
 
+        /*
+         * Z movement.
+         */
         positions[
           index + 2
         ] =
@@ -444,41 +510,38 @@ export default function ParticleField() {
         true;
 
       /*
-       * Entire particle field
-       * responds to interaction
-       * + scroll.
+       * Whole particle field
+       * interaction.
        */
       const targetRotationY =
-        mouse.current.x *
+        currentMouseX *
           0.035 +
         scroll *
           0.08;
 
       const targetRotationX =
-        -mouse.current.y *
+        -currentMouseY *
         0.025;
 
-      pointsRef.current.rotation.y =
+      points.rotation.y =
         THREE.MathUtils.lerp(
-          pointsRef.current
-            .rotation.y,
+          points.rotation.y,
           targetRotationY,
           smoothing
         );
 
-      pointsRef.current.rotation.x =
+      points.rotation.x =
         THREE.MathUtils.lerp(
-          pointsRef.current
-            .rotation.x,
+          points.rotation.x,
           targetRotationX,
           smoothing
         );
 
       /*
        * Very subtle continuous
-       * movement.
+       * rotation.
        */
-      pointsRef.current.rotation.z +=
+      points.rotation.z +=
         delta *
         0.008 *
         flow;
@@ -487,23 +550,22 @@ export default function ParticleField() {
        * Section-based material
        * response.
        */
-      if (
-        materialRef.current
-      ) {
-        materialRef.current.opacity =
+      const material =
+        materialRef.current;
+
+      if (material) {
+        material.opacity =
           THREE.MathUtils.lerp(
-            materialRef.current
-              .opacity,
+            material.opacity,
             0.38 +
               flow *
                 0.08,
             smoothing
           );
 
-        materialRef.current.size =
+        material.size =
           THREE.MathUtils.lerp(
-            materialRef.current
-              .size,
+            material.size,
             0.016 +
               flow *
                 0.002,

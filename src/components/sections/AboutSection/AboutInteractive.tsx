@@ -1,7 +1,7 @@
-
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -48,11 +48,19 @@ const layers = [
 ];
 
 export default function AboutInteractive() {
-  const reduceMotion =
-    useReducedMotion();
+  const reduceMotion = useReducedMotion();
 
   const interactiveRef =
     useRef<HTMLDivElement>(null);
+
+  /*
+   * Cache the interactive element dimensions.
+   *
+   * We don't want to call getBoundingClientRect()
+   * on every touchmove / pointermove event.
+   */
+  const boundsRef =
+    useRef<DOMRect | null>(null);
 
   const pointerX =
     useMotionValue(0);
@@ -89,6 +97,35 @@ export default function AboutInteractive() {
       mediaQuery.removeEventListener(
         "change",
         updatePointerMode
+      );
+    };
+  }, []);
+
+  /*
+   * Keep cached bounds in sync
+   * with viewport/layout changes.
+   */
+  useEffect(() => {
+    const updateBounds = () => {
+      boundsRef.current =
+        interactiveRef.current?.getBoundingClientRect() ??
+        null;
+    };
+
+    updateBounds();
+
+    window.addEventListener(
+      "resize",
+      updateBounds,
+      {
+        passive: true,
+      }
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        updateBounds
       );
     };
   }, []);
@@ -151,8 +188,7 @@ export default function AboutInteractive() {
   /*
    * Pointer-based rotation.
    *
-   * Desktop behavior remains exactly
-   * the same conceptually.
+   * Desktop behavior remains the same.
    */
   const pointerRotateX =
     useTransform(
@@ -229,6 +265,30 @@ export default function AboutInteractive() {
         transparent 52%
       )
     `;
+
+  /*
+   * Update cached bounds on demand.
+   *
+   * This is only used when the cache
+   * doesn't exist yet.
+   */
+  const getBounds =
+    useCallback(() => {
+      if (
+        boundsRef.current
+      ) {
+        return boundsRef.current;
+      }
+
+      const rect =
+        interactiveRef.current?.getBoundingClientRect() ??
+        null;
+
+      boundsRef.current =
+        rect;
+
+      return rect;
+    }, []);
 
   /*
    * Device orientation.
@@ -378,6 +438,9 @@ export default function AboutInteractive() {
 
   /*
    * Desktop mouse interaction.
+   *
+   * Cached bounds prevent layout
+   * measurement on every pointer event.
    */
   const handlePointerMove = (
     event: PointerEvent<HTMLDivElement>
@@ -391,7 +454,11 @@ export default function AboutInteractive() {
     }
 
     const rect =
-      event.currentTarget.getBoundingClientRect();
+      getBounds();
+
+    if (!rect) {
+      return;
+    }
 
     pointerX.set(
       (event.clientX -
@@ -410,12 +477,15 @@ export default function AboutInteractive() {
 
   /*
    * Touch drag fallback.
+   *
+   * IMPORTANT:
+   * Touch interaction stays fully enabled.
    */
   const handleTouchMove = (
     event: TouchEvent<HTMLDivElement>
   ) => {
     if (
-      !interactiveRef.current
+      reduceMotion
     ) {
       return;
     }
@@ -428,7 +498,11 @@ export default function AboutInteractive() {
     }
 
     const rect =
-      interactiveRef.current.getBoundingClientRect();
+      getBounds();
+
+    if (!rect) {
+      return;
+    }
 
     const x = Math.max(
       -0.5,

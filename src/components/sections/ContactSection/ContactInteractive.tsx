@@ -18,7 +18,7 @@ import {
   Quote,
 } from "lucide-react";
 
-const EMAIL = "hello@hasansaqour.dev";
+const EMAIL = "hasansakkour51@gmail.com";
 
 export default function ContactInteractive() {
   const [copied, setCopied] = useState(false);

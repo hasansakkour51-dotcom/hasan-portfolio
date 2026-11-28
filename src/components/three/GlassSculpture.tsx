@@ -1,18 +1,13 @@
-
 "use client";
 
-import {
-  useFrame,
-} from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 
 import {
   Float,
   MeshTransmissionMaterial,
 } from "@react-three/drei";
 
-import {
-  useRef,
-} from "react";
+import { useRef } from "react";
 
 import * as THREE from "three";
 
@@ -34,19 +29,18 @@ export default function GlassSculpture() {
 
   useFrame(
     (state, delta) => {
-      if (
-        !groupRef.current
-      ) {
+      const group =
+        groupRef.current;
+
+      if (!group) {
         return;
       }
 
       const data =
-        state.scene
-          .userData;
+        state.scene.userData;
 
       /*
-       * Shared interaction
-       * pipeline:
+       * Shared interaction pipeline:
        *
        * mouse
        * touch
@@ -74,12 +68,11 @@ export default function GlassSculpture() {
 
       const time =
         data.time ??
-        state.clock
-          .elapsedTime;
+        state.clock.elapsedTime;
 
       /*
-       * Scroll creates a very
-       * subtle depth rotation.
+       * Scroll creates subtle
+       * depth rotation.
        */
       const scrollDepth =
         Math.sin(
@@ -91,46 +84,37 @@ export default function GlassSculpture() {
        * Main target rotation.
        */
       const targetX =
-        mouseY *
-          0.18 +
+        mouseY * 0.18 +
         Math.sin(
-          time *
-            0.2
-        ) *
-          0.04 +
+          time * 0.2
+        ) * 0.04 +
         scrollDepth;
 
       const targetY =
-        mouseX *
-          0.22 +
-        scroll *
-          0.12 +
+        mouseX * 0.22 +
+        scroll * 0.12 +
         sectionProgress *
           0.035;
 
       const targetZ =
         Math.sin(
-          time *
-            0.3
-        ) *
-        0.06;
+          time * 0.3
+        ) * 0.06;
 
       /*
        * Smooth rotation.
        */
-      groupRef.current.rotation.x =
+      group.rotation.x =
         THREE.MathUtils.damp(
-          groupRef.current
-            .rotation.x,
+          group.rotation.x,
           targetX,
           2.2,
           delta
         );
 
-      groupRef.current.rotation.y =
+      group.rotation.y =
         THREE.MathUtils.damp(
-          groupRef.current
-            .rotation.y,
+          group.rotation.y,
           targetY,
           2.2,
           delta
@@ -138,49 +122,41 @@ export default function GlassSculpture() {
 
       /*
        * Vertical scroll depth +
-       * ambient floating.
+       * ambient movement.
        */
       const targetPositionY =
         Math.sin(
-          time *
-            0.45
-        ) *
-          0.12 -
+          time * 0.45
+        ) * 0.12 -
         sectionPosition *
           0.08 +
         Math.sin(
           scroll *
             Math.PI *
             2
-        ) *
-          0.08;
+        ) * 0.08;
 
-      groupRef.current.position.y =
+      group.position.y =
         THREE.MathUtils.damp(
-          groupRef.current
-            .position.y,
+          group.position.y,
           targetPositionY,
           2,
           delta
         );
 
       /*
-       * Subtle z movement gives
-       * the sculpture depth while
-       * scrolling.
+       * Subtle z movement.
        */
       const targetPositionZ =
         targetZ +
         Math.sin(
           sectionPosition *
             Math.PI
-        ) *
-          0.08;
+        ) * 0.08;
 
-      groupRef.current.position.z =
+      group.position.z =
         THREE.MathUtils.damp(
-          groupRef.current
-            .position.z,
+          group.position.z,
           targetPositionZ,
           2,
           delta
@@ -195,10 +171,8 @@ export default function GlassSculpture() {
         const pulse =
           1 +
           Math.sin(
-            time *
-              1.4
-          ) *
-            0.045;
+            time * 1.4
+          ) * 0.045;
 
         coreRef.current.scale.setScalar(
           pulse
@@ -206,30 +180,27 @@ export default function GlassSculpture() {
       }
 
       /*
-       * Orbit animation.
+       * Orbit animations.
        */
       if (
         ringOneRef.current
       ) {
         ringOneRef.current.rotation.z +=
-          delta *
-          0.16;
+          delta * 0.16;
       }
 
       if (
         ringTwoRef.current
       ) {
         ringTwoRef.current.rotation.x +=
-          delta *
-          0.12;
+          delta * 0.12;
       }
 
       if (
         ringThreeRef.current
       ) {
         ringThreeRef.current.rotation.y -=
-          delta *
-          0.1;
+          delta * 0.1;
       }
     }
   );
@@ -263,26 +234,26 @@ export default function GlassSculpture() {
 
           <MeshTransmissionMaterial
             backside
-            samples={8}
-            resolution={256}
+            samples={6}
+            resolution={192}
             transmission={1}
             thickness={0.8}
             roughness={0.12}
             ior={1.35}
             chromaticAberration={
-              0.06
+              0.05
             }
             anisotropy={
-              0.25
+              0.2
             }
             distortion={
-              0.12
+              0.1
             }
             distortionScale={
-              0.3
+              0.26
             }
             temporalDistortion={
-              0.08
+              0.06
             }
             color="#a5b4fc"
             attenuationColor="#6366f1"
@@ -338,6 +309,7 @@ export default function GlassSculpture() {
           />
         </mesh>
 
+        {/* Inner wire geometry */}
         <mesh scale={0.42}>
           <icosahedronGeometry
             args={[
@@ -354,7 +326,7 @@ export default function GlassSculpture() {
           />
         </mesh>
 
-        {/* Orbit rings */}
+        {/* Orbit ring 1 */}
         <mesh
           ref={ringOneRef}
           rotation={[
@@ -368,7 +340,7 @@ export default function GlassSculpture() {
               1.75,
               0.006,
               8,
-              180,
+              144,
             ]}
           />
 
@@ -379,6 +351,7 @@ export default function GlassSculpture() {
           />
         </mesh>
 
+        {/* Orbit ring 2 */}
         <mesh
           ref={ringTwoRef}
           rotation={[
@@ -392,7 +365,7 @@ export default function GlassSculpture() {
               1.95,
               0.004,
               8,
-              180,
+              144,
             ]}
           />
 
@@ -403,6 +376,7 @@ export default function GlassSculpture() {
           />
         </mesh>
 
+        {/* Orbit ring 3 */}
         <mesh
           ref={ringThreeRef}
           rotation={[
@@ -416,7 +390,7 @@ export default function GlassSculpture() {
               2.12,
               0.003,
               8,
-              180,
+              144,
             ]}
           />
 
@@ -427,7 +401,7 @@ export default function GlassSculpture() {
           />
         </mesh>
 
-        {/* Energy points */}
+        {/* Energy point */}
         <mesh
           position={[
             1.5,
@@ -438,8 +412,8 @@ export default function GlassSculpture() {
           <sphereGeometry
             args={[
               0.045,
-              16,
-              16,
+              12,
+              12,
             ]}
           />
 
@@ -458,8 +432,8 @@ export default function GlassSculpture() {
           <sphereGeometry
             args={[
               0.035,
-              16,
-              16,
+              12,
+              12,
             ]}
           />
 
@@ -478,8 +452,8 @@ export default function GlassSculpture() {
           <sphereGeometry
             args={[
               0.03,
-              16,
-              16,
+              12,
+              12,
             ]}
           />
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -30,19 +29,37 @@ interface DeviceOrientationConstructor {
   requestPermission?: () => Promise<DeviceOrientationPermission>;
 }
 
+interface SectionInfo {
+  element: HTMLElement;
+  top: number;
+  height: number;
+}
+
 export default function SceneController() {
-  const { camera } = useThree();
+  const { camera } =
+    useThree();
 
-  const mouse = useRef(
-    new THREE.Vector2(0, 0)
-  );
+  const mouse =
+    useRef(
+      new THREE.Vector2(
+        0,
+        0
+      )
+    );
 
-  const targetMouse = useRef(
-    new THREE.Vector2(0, 0)
-  );
+  const targetMouse =
+    useRef(
+      new THREE.Vector2(
+        0,
+        0
+      )
+    );
 
-  const scroll = useRef(0);
-  const targetScroll = useRef(0);
+  const scroll =
+    useRef(0);
+
+  const targetScroll =
+    useRef(0);
 
   const sectionPosition =
     useRef(0);
@@ -56,14 +73,32 @@ export default function SceneController() {
   const orientationEnabled =
     useRef(false);
 
-  /*
-   * Keep the device orientation
-   * subtle. We don't want the entire
-   * 3D world moving aggressively.
-   */
   const orientationTarget =
     useRef(
-      new THREE.Vector2(0, 0)
+      new THREE.Vector2(
+        0,
+        0
+      )
+    );
+
+  /*
+   * Cache section positions
+   * instead of querying the DOM
+   * on every scroll event.
+   */
+  const sections =
+    useRef<SectionInfo[]>(
+      []
+    );
+
+  /*
+   * Prevent multiple DOM
+   * measurements from being
+   * scheduled at once.
+   */
+  const measurementFrame =
+    useRef<number | null>(
+      null
     );
 
   useEffect(() => {
@@ -75,10 +110,11 @@ export default function SceneController() {
     isTouchDevice.current =
       coarsePointer.matches;
 
-    const updatePointerMode = () => {
-      isTouchDevice.current =
-        coarsePointer.matches;
-    };
+    const updatePointerMode =
+      () => {
+        isTouchDevice.current =
+          coarsePointer.matches;
+      };
 
     coarsePointer.addEventListener(
       "change",
@@ -86,13 +122,58 @@ export default function SceneController() {
     );
 
     /*
-     * PAGE POSITION
+     * Cache the actual section
+     * geometry.
+     *
+     * This is called on:
+     * - initial load
+     * - resize
+     *
+     * NOT on every scroll.
+     */
+    const measureSections =
+      () => {
+        sections.current =
+          SECTION_IDS
+            .map((id) => {
+              const element =
+                document.getElementById(
+                  id
+                );
+
+              if (!element) {
+                return null;
+              }
+
+              return {
+                element,
+                top:
+                  element.offsetTop,
+                height:
+                  element.offsetHeight,
+              };
+            })
+            .filter(
+              (
+                section
+              ): section is SectionInfo =>
+                section !== null
+            );
+      };
+
+    /*
+     * Calculate current page
+     * position using cached
+     * section geometry.
      */
     const updatePagePosition =
       () => {
-        const maxScroll =
+        const documentHeight =
           document.documentElement
-            .scrollHeight -
+            .scrollHeight;
+
+        const maxScroll =
+          documentHeight -
           window.innerHeight;
 
         targetScroll.current =
@@ -101,31 +182,17 @@ export default function SceneController() {
               maxScroll
             : 0;
 
-        /*
-         * Detect the section currently
-         * occupying the viewport center.
-         */
         const viewportCenter =
           window.scrollY +
           window.innerHeight *
             0.5;
 
-        const sections =
-          SECTION_IDS
-            .map((id) =>
-              document.getElementById(
-                id
-              )
-            )
-            .filter(
-              (
-                section
-              ): section is HTMLElement =>
-                section !== null
-            );
+        const cachedSections =
+          sections.current;
 
         if (
-          sections.length === 0
+          cachedSections.length ===
+          0
         ) {
           return;
         }
@@ -136,13 +203,14 @@ export default function SceneController() {
         for (
           let i = 0;
           i <
-          sections.length;
+          cachedSections.length;
           i++
         ) {
           if (
             viewportCenter >=
-            sections[i]
-              .offsetTop
+            cachedSections[
+              i
+            ].top
           ) {
             currentIndex =
               i;
@@ -152,23 +220,23 @@ export default function SceneController() {
         }
 
         const currentSection =
-          sections[
+          cachedSections[
             currentIndex
           ];
 
         const nextSection =
-          sections[
+          cachedSections[
             currentIndex + 1
           ];
 
         const currentTop =
-          currentSection.offsetTop;
+          currentSection.top;
 
         const nextTop =
           nextSection
-            ? nextSection.offsetTop
+            ? nextSection.top
             : currentTop +
-              currentSection.offsetHeight;
+              currentSection.height;
 
         const distance =
           Math.max(
@@ -192,13 +260,50 @@ export default function SceneController() {
       };
 
     /*
-     * DESKTOP MOUSE
+     * Schedule scroll work
+     * once per animation frame.
      *
-     * Desktop behavior remains
-     * exactly the same.
+     * This prevents dozens of
+     * DOM calculations during
+     * fast scrolling.
+     */
+    const schedulePageUpdate =
+      () => {
+        if (
+          measurementFrame.current !==
+          null
+        ) {
+          return;
+        }
+
+        measurementFrame.current =
+          window.requestAnimationFrame(
+            () => {
+              measurementFrame.current =
+                null;
+
+              updatePagePosition();
+            }
+          );
+      };
+
+    /*
+     * Resize requires fresh
+     * section positions.
+     */
+    const handleResize =
+      () => {
+        measureSections();
+        schedulePageUpdate();
+      };
+
+    /*
+     * Desktop mouse.
      */
     const handleMouseMove =
-      (event: MouseEvent) => {
+      (
+        event: MouseEvent
+      ) => {
         if (
           isTouchDevice.current
         ) {
@@ -219,14 +324,12 @@ export default function SceneController() {
       };
 
     /*
-     * TOUCH FALLBACK
-     *
-     * This gives the 3D scene a
-     * response even when gyro is
-     * unavailable.
+     * Touch fallback.
      */
     const handleTouchMove =
-      (event: TouchEvent) => {
+      (
+        event: TouchEvent
+      ) => {
         if (
           !isTouchDevice.current
         ) {
@@ -252,10 +355,6 @@ export default function SceneController() {
             0.5) *
           2;
 
-        /*
-         * Limit the range so the
-         * background doesn't jump.
-         */
         targetMouse.current.x =
           THREE.MathUtils.clamp(
             x,
@@ -272,7 +371,7 @@ export default function SceneController() {
       };
 
     /*
-     * DEVICE ORIENTATION
+     * Device orientation.
      */
     const handleOrientation =
       (
@@ -290,13 +389,6 @@ export default function SceneController() {
         const beta =
           event.beta ?? 45;
 
-        /*
-         * gamma:
-         * left / right
-         *
-         * beta:
-         * front / back
-         */
         const x =
           THREE.MathUtils.clamp(
             gamma / 38,
@@ -324,12 +416,6 @@ export default function SceneController() {
     /*
      * Request gyro permission
      * after a real user gesture.
-     *
-     * The explicit type keeps
-     * TypeScript happy because
-     * requestPermission is not
-     * included in every browser's
-     * standard TS definition.
      */
     const requestOrientationPermission =
       () => {
@@ -367,8 +453,8 @@ export default function SceneController() {
             )
             .catch(() => {
               /*
-               * Touch fallback
-               * remains active.
+               * Touch remains
+               * the fallback.
                */
             });
 
@@ -376,9 +462,8 @@ export default function SceneController() {
         }
 
         /*
-         * Android / browsers that
-         * don't require explicit
-         * permission.
+         * Browsers that don't
+         * require explicit permission.
          */
         window.addEventListener(
           "deviceorientation",
@@ -388,9 +473,9 @@ export default function SceneController() {
       };
 
     /*
-     * On iOS this first touch is
-     * the user gesture that allows
-     * orientation permission.
+     * First touch is used as
+     * the user gesture for
+     * iOS orientation permission.
      */
     const handleFirstTouch =
       () => {
@@ -403,10 +488,22 @@ export default function SceneController() {
       };
 
     /*
-     * Always attach touch movement.
-     * It is the fallback if gyro
-     * isn't available.
+     * Initial geometry cache.
      */
+    measureSections();
+    updatePagePosition();
+
+    /*
+     * Event listeners.
+     */
+    window.addEventListener(
+      "mousemove",
+      handleMouseMove,
+      {
+        passive: true,
+      }
+    );
+
     window.addEventListener(
       "touchmove",
       handleTouchMove,
@@ -424,16 +521,8 @@ export default function SceneController() {
     );
 
     window.addEventListener(
-      "mousemove",
-      handleMouseMove,
-      {
-        passive: true,
-      }
-    );
-
-    window.addEventListener(
       "scroll",
-      updatePagePosition,
+      schedulePageUpdate,
       {
         passive: true,
       }
@@ -441,10 +530,8 @@ export default function SceneController() {
 
     window.addEventListener(
       "resize",
-      updatePagePosition
+      handleResize
     );
-
-    updatePagePosition();
 
     return () => {
       coarsePointer.removeEventListener(
@@ -469,12 +556,12 @@ export default function SceneController() {
 
       window.removeEventListener(
         "scroll",
-        updatePagePosition
+        schedulePageUpdate
       );
 
       window.removeEventListener(
         "resize",
-        updatePagePosition
+        handleResize
       );
 
       window.removeEventListener(
@@ -482,6 +569,15 @@ export default function SceneController() {
         handleOrientation,
         true
       );
+
+      if (
+        measurementFrame.current !==
+        null
+      ) {
+        window.cancelAnimationFrame(
+          measurementFrame.current
+        );
+      }
     };
   }, []);
 
@@ -499,11 +595,8 @@ export default function SceneController() {
         );
 
       /*
-       * If gyro is active, use
-       * orientation as the primary
-       * mobile input.
-       *
-       * Touch remains the fallback.
+       * Gyro becomes the primary
+       * mobile input when active.
        */
       if (
         isTouchDevice.current &&
@@ -516,8 +609,8 @@ export default function SceneController() {
       }
 
       /*
-       * Smooth mouse / touch /
-       * gyro movement.
+       * Smooth mouse /
+       * touch / gyro.
        */
       mouse.current.lerp(
         targetMouse.current,
@@ -537,7 +630,8 @@ export default function SceneController() {
         );
 
       /*
-       * Smooth section transition.
+       * Smooth section
+       * transition.
        */
       sectionPosition.current =
         THREE.MathUtils.lerp(
@@ -587,6 +681,10 @@ export default function SceneController() {
             0.5
         );
 
+      /*
+       * Keep the same camera
+       * orientation behavior.
+       */
       camera.lookAt(
         0,
         0,
@@ -594,12 +692,7 @@ export default function SceneController() {
       );
 
       /*
-       * Shared state for the
-       * entire Three.js world.
-       *
-       * GlassSculpture and
-       * ParticleField consume
-       * these values.
+       * Shared state.
        */
       const sceneData =
         state.scene
@@ -620,7 +713,7 @@ export default function SceneController() {
       sceneData.sectionPosition =
         sectionPosition.current;
 
-      sceneData.sectionIndex =
+      const sectionIndex =
         Math.min(
           Math.floor(
             sectionPosition.current
@@ -628,6 +721,9 @@ export default function SceneController() {
           SECTION_IDS.length -
             1
         );
+
+      sceneData.sectionIndex =
+        sectionIndex;
 
       sceneData.sectionProgress =
         sectionPosition.current -
@@ -637,13 +733,7 @@ export default function SceneController() {
 
       sceneData.sectionName =
         SECTION_IDS[
-          Math.min(
-            Math.floor(
-              sectionPosition.current
-            ),
-            SECTION_IDS.length -
-              1
-          )
+          sectionIndex
         ];
     }
   );
