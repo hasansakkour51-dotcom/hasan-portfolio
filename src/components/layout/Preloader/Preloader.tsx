@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,59 +10,28 @@ export default function Preloader() {
   const [state, setState] =
     useState<PreloaderState>("visible");
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const startedAt = Date.now();
-
-    const fontReady =
-      document.fonts?.ready ??
-      Promise.resolve();
-
-    const safetyTimeout =
-      new Promise<void>((resolve) => {
-        const timer = window.setTimeout(() => {
-          resolve();
-        }, 1500);
-
-        return () => {
-          window.clearTimeout(timer);
-        };
-      });
-
-    Promise.race([
-      fontReady,
-      safetyTimeout,
-    ]).then(() => {
-      if (cancelled) return;
-
-      const elapsed =
-        Date.now() - startedAt;
-
-      const minimumDisplayTime = 850;
-
-      const remainingTime = Math.max(
-        0,
-        minimumDisplayTime - elapsed
-      );
-
-      window.setTimeout(() => {
-        if (cancelled) return;
-
+    useEffect(() => {
+      const leaveTimer = window.setTimeout(() => {
         setState("leaving");
-
-        window.setTimeout(() => {
-          if (cancelled) return;
-
+    
+        const hideTimer = window.setTimeout(() => {
           setState("hidden");
         }, 550);
-      }, remainingTime);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    
+        // Keep the second timer available for cleanup.
+        cleanupHideTimer = hideTimer;
+      }, 350);
+    
+      let cleanupHideTimer: number | undefined;
+    
+      return () => {
+        window.clearTimeout(leaveTimer);
+    
+        if (cleanupHideTimer !== undefined) {
+          window.clearTimeout(cleanupHideTimer);
+        }
+      };
+    }, []);
 
   if (state === "hidden") {
     return null;
@@ -70,9 +40,7 @@ export default function Preloader() {
   return (
     <div
       className={`site-preloader${
-        state === "leaving"
-          ? " is-leaving"
-          : ""
+        state === "leaving" ? " is-leaving" : ""
       }`}
       role="status"
       aria-label="Loading portfolio"

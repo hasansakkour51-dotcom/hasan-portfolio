@@ -1,10 +1,7 @@
 
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
 type RevealProps = {
@@ -14,7 +11,7 @@ type RevealProps = {
 };
 
 const revealTransition = {
-  duration: 0.9,
+  duration: 0.75,
   ease: [0.16, 1, 0.3, 1] as const,
 };
 
@@ -28,19 +25,13 @@ export function HeroReveal({
   return (
     <motion.div
       className={className}
-      initial={
-        reduceMotion
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              y: 35,
-              filter: "blur(10px)",
-            }
-      }
+      initial={{
+        opacity: 1,
+        y: reduceMotion ? 0 : 20,
+      }}
       animate={{
         opacity: 1,
         y: 0,
-        filter: "blur(0px)",
       }}
       transition={{
         ...revealTransition,
@@ -62,20 +53,16 @@ export function HeroMetaReveal({
   return (
     <motion.div
       className={className}
-      initial={
-        reduceMotion
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              y: 20,
-            }
-      }
+      initial={{
+        opacity: 1,
+        y: reduceMotion ? 0 : 12,
+      }}
       animate={{
         opacity: 1,
         y: 0,
       }}
       transition={{
-        duration: 0.8,
+        duration: 0.7,
         delay: reduceMotion ? 0 : delay,
         ease: [0.16, 1, 0.3, 1],
       }}
@@ -95,20 +82,19 @@ export function HeroLineReveal({
   return (
     <motion.div
       className={className}
-      initial={
-        reduceMotion
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              clipPath: "inset(0 100% 0 0)",
-            }
-      }
+      initial={{
+        opacity: 1,
+        scaleX: reduceMotion ? 1 : 0,
+      }}
       animate={{
         opacity: 1,
-        clipPath: "inset(0 0% 0 0)",
+        scaleX: 1,
+      }}
+      style={{
+        transformOrigin: "left center",
       }}
       transition={{
-        duration: 1.1,
+        duration: 0.9,
         delay: reduceMotion ? 0 : delay,
         ease: [0.76, 0, 0.24, 1],
       }}
