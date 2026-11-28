@@ -6,7 +6,7 @@ import "./ProjectsSection.css";
 
 const projectStats = [
   {
-    value: "12",
+    value: "13",
     label: "SELECTED PROJECTS",
   },
   {
