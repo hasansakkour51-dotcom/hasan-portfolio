@@ -188,12 +188,15 @@ export default function ParticleField() {
     const particleGeometry =
       new THREE.BufferGeometry();
 
-    particleGeometry.setAttribute(
-      "position",
+    const positionAttribute =
       new THREE.BufferAttribute(
         positions,
         3
-      )
+      ).setUsage(THREE.DynamicDrawUsage);
+
+    particleGeometry.setAttribute(
+      "position",
+      positionAttribute
     );
 
     return {
@@ -207,6 +210,16 @@ export default function ParticleField() {
         data,
     };
   }, []);
+
+  // The particle buffer is stable for the component lifetime.
+  // Cache its typed array once instead of looking it up every frame.
+  const positionAttribute =
+    geometry.getAttribute(
+      "position"
+    ) as THREE.BufferAttribute;
+
+  const positions =
+    positionAttribute.array as Float32Array;
 
   useFrame(
     (state, delta) => {
@@ -280,14 +293,6 @@ export default function ParticleField() {
           sectionPosition,
           SECTION_FLOW
         );
-
-      const positionAttribute =
-        geometry.getAttribute(
-          "position"
-        ) as THREE.BufferAttribute;
-
-      const positions =
-        positionAttribute.array as Float32Array;
 
       /*
        * Cache mouse values.

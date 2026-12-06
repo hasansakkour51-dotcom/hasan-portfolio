@@ -1,20 +1,50 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import ParticleField from "./ParticleField";
 import GlassSculpture from "./GlassSculpture";
 import SceneController from "./SceneController";
 
+type CanvasDpr = number | [number, number];
+
 export default function GlobalScene() {
+  const [dpr, setDpr] = useState<CanvasDpr>([1, 1.2]);
+  const [isPageVisible, setIsPageVisible] = useState(true);
+
+  useEffect(() => {
+    const mobileViewport = window.matchMedia("(max-width: 767px)");
+
+    const updateDpr = () => {
+      // Keep the existing desktop/tablet DPR range unchanged.
+      setDpr(mobileViewport.matches ? 1 : [1, 1.2]);
+    };
+
+    const updateVisibility = () => {
+      setIsPageVisible(!document.hidden);
+    };
+
+    updateDpr();
+    updateVisibility();
+
+    mobileViewport.addEventListener("change", updateDpr);
+    document.addEventListener("visibilitychange", updateVisibility);
+
+    return () => {
+      mobileViewport.removeEventListener("change", updateDpr);
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, []);
+
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0"
     >
       <Canvas
-        dpr={[1, 1.2]}
+        dpr={dpr}
+        frameloop={isPageVisible ? "always" : "never"}
         camera={{
           position: [0, 0, 7],
           fov: 50,
