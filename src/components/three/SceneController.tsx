@@ -22,6 +22,12 @@ const SECTION_IDS = [
   "contact",
 ];
 
+const SECTION_CENTER_RATIO = 0.5;
+
+const MOBILE_POINTER_LIMIT = 0.75;
+
+const DEVICE_ORIENTATION_LIMIT = 0.5;
+
 type DeviceOrientationPermission =
   | "granted"
   | "denied";
@@ -53,6 +59,7 @@ export default function SceneController() {
   const targetSectionPosition = useRef(0);
 
   const isTouchDevice = useRef(false);
+
   const orientationEnabled = useRef(false);
   const orientationRequested = useRef(false);
 
@@ -63,18 +70,17 @@ export default function SceneController() {
   const sections = useRef<SectionInfo[]>([]);
 
   const measurementFrame = useRef<number | null>(null);
+  const resizeFrame = useRef<number | null>(null);
 
   useEffect(() => {
     const coarsePointer = window.matchMedia(
       "(pointer: coarse)"
     );
 
-    isTouchDevice.current =
-      coarsePointer.matches;
+    isTouchDevice.current = coarsePointer.matches;
 
     const updatePointerMode = () => {
-      isTouchDevice.current =
-        coarsePointer.matches;
+      isTouchDevice.current = coarsePointer.matches;
     };
 
     coarsePointer.addEventListener(
@@ -83,34 +89,31 @@ export default function SceneController() {
     );
 
     /*
-     * Cache section geometry.
+     * Measure section positions only when needed.
      */
     const measureSections = () => {
-      sections.current = SECTION_IDS
-        .map((id) => {
-          const element =
-            document.getElementById(id);
+      const measuredSections: SectionInfo[] = [];
 
-          if (!element) {
-            return null;
-          }
+      for (const id of SECTION_IDS) {
+        const element = document.getElementById(id);
 
-          const rect =
-            element.getBoundingClientRect();
+        if (!element) {
+          continue;
+        }
 
-          return {
-            top: rect.top + window.scrollY,
-            height: rect.height,
-          };
-        })
-        .filter(
-          (section): section is SectionInfo =>
-            section !== null
-        );
+        const rect = element.getBoundingClientRect();
+
+        measuredSections.push({
+          top: rect.top + window.scrollY,
+          height: rect.height,
+        });
+      }
+
+      sections.current = measuredSections;
     };
 
     /*
-     * Update page position from cached geometry.
+     * Calculate scroll and active section from cached geometry.
      */
     const updatePagePosition = () => {
       const documentHeight =
@@ -126,10 +129,9 @@ export default function SceneController() {
 
       const viewportCenter =
         window.scrollY +
-        window.innerHeight * 0.5;
+        window.innerHeight * SECTION_CENTER_RATIO;
 
-      const cachedSections =
-        sections.current;
+      const cachedSections = sections.current;
 
       if (cachedSections.length === 0) {
         return;
@@ -137,15 +139,8 @@ export default function SceneController() {
 
       let currentIndex = 0;
 
-      for (
-        let i = 0;
-        i < cachedSections.length;
-        i++
-      ) {
-        if (
-          viewportCenter >=
-          cachedSections[i].top
-        ) {
+      for (let i = 1; i < cachedSections.length; i++) {
+        if (viewportCenter >= cachedSections[i].top) {
           currentIndex = i;
         } else {
           break;
@@ -158,32 +153,28 @@ export default function SceneController() {
       const nextSection =
         cachedSections[currentIndex + 1];
 
-      const nextTop =
-        nextSection
-          ? nextSection.top
-          : currentSection.top +
-            currentSection.height;
+      const nextTop = nextSection
+        ? nextSection.top
+        : currentSection.top + currentSection.height;
 
-      const distance = Math.max(
+      const sectionDistance = Math.max(
         nextTop - currentSection.top,
         1
       );
 
-      const progress =
-        THREE.MathUtils.clamp(
-          (viewportCenter -
-            currentSection.top) /
-            distance,
-          0,
-          1
-        );
+      const progress = THREE.MathUtils.clamp(
+        (viewportCenter - currentSection.top) /
+          sectionDistance,
+        0,
+        1
+      );
 
       targetSectionPosition.current =
         currentIndex + progress;
     };
 
     /*
-     * Schedule only one update per frame.
+     * Schedule at most one page update per animation frame.
      */
     const schedulePageUpdate = () => {
       if (measurementFrame.current !== null) {
@@ -193,45 +184,46 @@ export default function SceneController() {
       measurementFrame.current =
         window.requestAnimationFrame(() => {
           measurementFrame.current = null;
+
           updatePagePosition();
         });
     };
 
     /*
-     * Resize section measurements only when necessary.
+     * Debounce layout measurements to one animation frame.
      */
-    const handleResize = () => {
-      measureSections();
-      schedulePageUpdate();
+    const scheduleResizeUpdate = () => {
+      if (resizeFrame.current !== null) {
+        return;
+      }
+
+      resizeFrame.current =
+        window.requestAnimationFrame(() => {
+          resizeFrame.current = null;
+
+          measureSections();
+          updatePagePosition();
+        });
     };
 
     /*
      * Desktop mouse interaction.
      */
-    const handleMouseMove = (
-      event: MouseEvent
-    ) => {
+    const handleMouseMove = (event: MouseEvent) => {
       if (isTouchDevice.current) {
         return;
       }
 
-      targetMouse.current.x =
-        (event.clientX /
-          window.innerWidth -
-          0.5) * 2;
-
-      targetMouse.current.y =
-        (event.clientY /
-          window.innerHeight -
-          0.5) * 2;
+      targetMouse.current.set(
+        (event.clientX / window.innerWidth - 0.5) * 2,
+        (event.clientY / window.innerHeight - 0.5) * 2
+      );
     };
 
     /*
      * Touch interaction fallback.
      */
-    const handleTouchMove = (
-      event: TouchEvent
-    ) => {
+    const handleTouchMove = (event: TouchEvent) => {
       if (!isTouchDevice.current) {
         return;
       }
@@ -242,27 +234,22 @@ export default function SceneController() {
         return;
       }
 
-      targetMouse.current.x =
+      targetMouse.current.set(
         THREE.MathUtils.clamp(
-          (touch.clientX /
-            window.innerWidth -
-            0.5) * 2,
-          -0.75,
-          0.75
-        );
-
-      targetMouse.current.y =
+          (touch.clientX / window.innerWidth - 0.5) * 2,
+          -MOBILE_POINTER_LIMIT,
+          MOBILE_POINTER_LIMIT
+        ),
         THREE.MathUtils.clamp(
-          (touch.clientY /
-            window.innerHeight -
-            0.5) * 2,
-          -0.75,
-          0.75
-        );
+          (touch.clientY / window.innerHeight - 0.5) * 2,
+          -MOBILE_POINTER_LIMIT,
+          MOBILE_POINTER_LIMIT
+        )
+      );
     };
 
     /*
-     * Device orientation.
+     * Device orientation interaction.
      */
     const handleOrientation = (
       event: DeviceOrientationEvent
@@ -277,13 +264,13 @@ export default function SceneController() {
       orientationTarget.current.set(
         THREE.MathUtils.clamp(
           gamma / 38,
-          -0.5,
-          0.5
+          -DEVICE_ORIENTATION_LIMIT,
+          DEVICE_ORIENTATION_LIMIT
         ),
         THREE.MathUtils.clamp(
           (beta - 45) / 38,
-          -0.5,
-          0.5
+          -DEVICE_ORIENTATION_LIMIT,
+          DEVICE_ORIENTATION_LIMIT
         )
       );
 
@@ -291,7 +278,7 @@ export default function SceneController() {
     };
 
     /*
-     * Request permission only once, after user interaction.
+     * Request gyroscope permission after user interaction.
      */
     const requestOrientationPermission = () => {
       if (
@@ -322,9 +309,6 @@ export default function SceneController() {
             }
           })
           .catch(() => {
-            /*
-             * Touch remains available as fallback.
-             */
             orientationRequested.current = false;
           });
 
@@ -348,7 +332,7 @@ export default function SceneController() {
     };
 
     /*
-     * Initial setup.
+     * Initial measurements.
      */
     measureSections();
     updatePagePosition();
@@ -358,20 +342,17 @@ export default function SceneController() {
      */
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => {
-            handleResize();
-          })
+        ? new ResizeObserver(scheduleResizeUpdate)
         : null;
 
     if (resizeObserver) {
-      SECTION_IDS.forEach((id) => {
-        const element =
-          document.getElementById(id);
+      for (const id of SECTION_IDS) {
+        const element = document.getElementById(id);
 
         if (element) {
           resizeObserver.observe(element);
         }
-      });
+      }
     }
 
     /*
@@ -403,7 +384,7 @@ export default function SceneController() {
 
     window.addEventListener(
       "resize",
-      handleResize,
+      scheduleResizeUpdate,
       { passive: true }
     );
 
@@ -438,7 +419,7 @@ export default function SceneController() {
 
       window.removeEventListener(
         "resize",
-        handleResize
+        scheduleResizeUpdate
       );
 
       window.removeEventListener(
@@ -454,12 +435,23 @@ export default function SceneController() {
           measurementFrame.current
         );
       }
+
+      if (resizeFrame.current !== null) {
+        window.cancelAnimationFrame(
+          resizeFrame.current
+        );
+      }
     };
   }, []);
 
   useFrame((state, delta) => {
+    /*
+     * Prevent unusually large animation steps after tab inactivity.
+     */
+    const safeDelta = Math.min(delta, 0.05);
+
     const smoothing =
-      1 - Math.pow(0.001, delta);
+      1 - Math.pow(0.001, safeDelta);
 
     /*
      * Gyroscope interaction.
@@ -468,14 +460,17 @@ export default function SceneController() {
       isTouchDevice.current &&
       orientationEnabled.current
     ) {
+      const orientationSmoothing =
+        1 - Math.pow(0.001, safeDelta * 4);
+
       targetMouse.current.lerp(
         orientationTarget.current,
-        0.12
+        orientationSmoothing
       );
     }
 
     /*
-     * Smooth mouse, touch and gyro.
+     * Smooth pointer interaction.
      */
     mouse.current.lerp(
       targetMouse.current,
@@ -485,25 +480,22 @@ export default function SceneController() {
     /*
      * Smooth global scroll.
      */
-    scroll.current =
-      THREE.MathUtils.lerp(
-        scroll.current,
-        targetScroll.current,
-        smoothing * 0.08
-      );
+    scroll.current = THREE.MathUtils.lerp(
+      scroll.current,
+      targetScroll.current,
+      smoothing * 0.08
+    );
 
     /*
      * Smooth section transitions.
      */
-    sectionPosition.current =
-      THREE.MathUtils.lerp(
-        sectionPosition.current,
-        targetSectionPosition.current,
-        smoothing * 0.07
-      );
+    sectionPosition.current = THREE.MathUtils.lerp(
+      sectionPosition.current,
+      targetSectionPosition.current,
+      smoothing * 0.07
+    );
 
-    const time =
-      state.clock.elapsedTime;
+    const time = state.clock.elapsedTime;
 
     /*
      * Camera parallax.
@@ -514,34 +506,30 @@ export default function SceneController() {
     const targetCameraY =
       -mouse.current.y * 0.12;
 
-    camera.position.x =
-      THREE.MathUtils.lerp(
-        camera.position.x,
-        targetCameraX,
-        smoothing * 0.7
-      );
+    camera.position.x = THREE.MathUtils.lerp(
+      camera.position.x,
+      targetCameraX,
+      smoothing * 0.7
+    );
 
-    camera.position.y =
-      THREE.MathUtils.lerp(
-        camera.position.y,
-        targetCameraY,
-        smoothing * 0.7
-      );
+    camera.position.y = THREE.MathUtils.lerp(
+      camera.position.y,
+      targetCameraY,
+      smoothing * 0.7
+    );
 
-    camera.position.z =
-      THREE.MathUtils.lerp(
-        camera.position.z,
-        7 + scroll.current * 0.55,
-        smoothing * 0.5
-      );
+    camera.position.z = THREE.MathUtils.lerp(
+      camera.position.z,
+      7 + scroll.current * 0.55,
+      smoothing * 0.5
+    );
 
     camera.lookAt(0, 0, 0);
 
     /*
      * Shared scene state.
      */
-    const sceneData =
-      state.scene.userData;
+    const sceneData = state.scene.userData;
 
     sceneData.mouseX = mouse.current.x;
     sceneData.mouseY = mouse.current.y;
@@ -551,18 +539,18 @@ export default function SceneController() {
     sceneData.sectionPosition =
       sectionPosition.current;
 
-    const sectionIndex =
-      Math.min(
-        Math.floor(sectionPosition.current),
-        SECTION_IDS.length - 1
-      );
+    const sectionIndex = Math.min(
+      Math.floor(sectionPosition.current),
+      SECTION_IDS.length - 1
+    );
 
-    sceneData.sectionIndex =
-      sectionIndex;
+    sceneData.sectionIndex = sectionIndex;
 
-    sceneData.sectionProgress =
-      sectionPosition.current -
-      Math.floor(sectionPosition.current);
+    sceneData.sectionProgress = THREE.MathUtils.clamp(
+      sectionPosition.current - sectionIndex,
+      0,
+      1
+    );
 
     sceneData.sectionName =
       SECTION_IDS[sectionIndex];

@@ -17,28 +17,17 @@ import {
 import * as THREE from "three";
 
 export default function GlassSculpture() {
-  const groupRef =
-    useRef<THREE.Group>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
 
-  const coreRef =
-    useRef<THREE.Mesh>(null);
+  const ringOneRef = useRef<THREE.Mesh>(null);
+  const ringTwoRef = useRef<THREE.Mesh>(null);
+  const ringThreeRef = useRef<THREE.Mesh>(null);
 
-  const ringOneRef =
-    useRef<THREE.Mesh>(null);
-
-  const ringTwoRef =
-    useRef<THREE.Mesh>(null);
-
-  const ringThreeRef =
-    useRef<THREE.Mesh>(null);
-
-  const [isMobile, setIsMobile] =
-    useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia(
-      "(max-width: 767px)"
-    );
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
 
     const updateDevice = () => {
       setIsMobile(mediaQuery.matches);
@@ -46,145 +35,102 @@ export default function GlassSculpture() {
 
     updateDevice();
 
-    mediaQuery.addEventListener(
-      "change",
-      updateDevice
-    );
+    mediaQuery.addEventListener("change", updateDevice);
 
     return () => {
-      mediaQuery.removeEventListener(
-        "change",
-        updateDevice
-      );
+      mediaQuery.removeEventListener("change", updateDevice);
     };
   }, []);
 
-  useFrame(
-    (state, delta) => {
-      const group =
-        groupRef.current;
+  useFrame((state, delta) => {
+    const group = groupRef.current;
 
-      if (!group) {
-        return;
-      }
+    if (!group) return;
 
-      const data =
-        state.scene.userData;
+    const data = state.scene.userData;
 
-      const mouseX =
-        data.mouseX ??
-        state.pointer.x;
+    const mouseX = data.mouseX ?? state.pointer.x;
+    const mouseY = data.mouseY ?? state.pointer.y;
 
-      const mouseY =
-        data.mouseY ??
-        state.pointer.y;
+    const scroll = data.scroll ?? 0;
+    const sectionPosition = data.sectionPosition ?? 0;
+    const sectionProgress = data.sectionProgress ?? 0;
+    const time = data.time ?? state.clock.elapsedTime;
 
-      const scroll =
-        data.scroll ?? 0;
+    const scrollDepth =
+      Math.sin(sectionPosition * Math.PI) * 0.08;
 
-      const sectionPosition =
-        data.sectionPosition ?? 0;
+    const targetX =
+      mouseY * 0.18 +
+      Math.sin(time * 0.2) * 0.04 +
+      scrollDepth;
 
-      const sectionProgress =
-        data.sectionProgress ?? 0;
+    const targetY =
+      mouseX * 0.22 +
+      scroll * 0.12 +
+      sectionProgress * 0.035;
 
-      const time =
-        data.time ??
-        state.clock.elapsedTime;
+    const targetZ = Math.sin(time * 0.3) * 0.06;
 
-      const scrollDepth =
-        Math.sin(
-          sectionPosition * Math.PI
-        ) * 0.08;
+    group.rotation.x = THREE.MathUtils.damp(
+      group.rotation.x,
+      targetX,
+      2.2,
+      delta
+    );
 
-      const targetX =
-        mouseY * 0.18 +
-        Math.sin(time * 0.2) * 0.04 +
-        scrollDepth;
+    group.rotation.y = THREE.MathUtils.damp(
+      group.rotation.y,
+      targetY,
+      2.2,
+      delta
+    );
 
-      const targetY =
-        mouseX * 0.22 +
-        scroll * 0.12 +
-        sectionProgress * 0.035;
+    const targetPositionY =
+      Math.sin(time * 0.45) * 0.12 -
+      sectionPosition * 0.08 +
+      Math.sin(scroll * Math.PI * 2) * 0.08;
 
-      const targetZ =
-        Math.sin(time * 0.3) * 0.06;
+    group.position.y = THREE.MathUtils.damp(
+      group.position.y,
+      targetPositionY,
+      2,
+      delta
+    );
 
-      group.rotation.x =
-        THREE.MathUtils.damp(
-          group.rotation.x,
-          targetX,
-          2.2,
-          delta
-        );
+    const targetPositionZ =
+      targetZ +
+      Math.sin(sectionPosition * Math.PI) * 0.08;
 
-      group.rotation.y =
-        THREE.MathUtils.damp(
-          group.rotation.y,
-          targetY,
-          2.2,
-          delta
-        );
+    group.position.z = THREE.MathUtils.damp(
+      group.position.z,
+      targetPositionZ,
+      2,
+      delta
+    );
 
-      const targetPositionY =
-        Math.sin(time * 0.45) * 0.12 -
-        sectionPosition * 0.08 +
-        Math.sin(scroll * Math.PI * 2) * 0.08;
-
-      group.position.y =
-        THREE.MathUtils.damp(
-          group.position.y,
-          targetPositionY,
-          2,
-          delta
-        );
-
-      const targetPositionZ =
-        targetZ +
-        Math.sin(sectionPosition * Math.PI) * 0.08;
-
-      group.position.z =
-        THREE.MathUtils.damp(
-          group.position.z,
-          targetPositionZ,
-          2,
-          delta
-        );
-
-      if (coreRef.current) {
-        const pulse =
-          1 + Math.sin(time * 1.4) * 0.045;
-
-        coreRef.current.scale.setScalar(
-          pulse
-        );
-      }
-
-      if (ringOneRef.current) {
-        ringOneRef.current.rotation.z +=
-          delta * 0.16;
-      }
-
-      if (ringTwoRef.current) {
-        ringTwoRef.current.rotation.x +=
-          delta * 0.12;
-      }
-
-      if (ringThreeRef.current) {
-        ringThreeRef.current.rotation.y -=
-          delta * 0.1;
-      }
+    if (coreRef.current) {
+      const pulse = 1 + Math.sin(time * 1.4) * 0.045;
+      coreRef.current.scale.setScalar(pulse);
     }
-  );
+
+    if (ringOneRef.current) {
+      ringOneRef.current.rotation.z += delta * 0.16;
+    }
+
+    if (ringTwoRef.current) {
+      ringTwoRef.current.rotation.x += delta * 0.12;
+    }
+
+    if (ringThreeRef.current) {
+      ringThreeRef.current.rotation.y -= delta * 0.1;
+    }
+  });
 
   return (
     <group
       ref={groupRef}
-      position={[
-        1.8,
-        0,
-        -1.5,
-      ]}
+      position={[1.8, 0, -1.5]}
     >
       <Float
         speed={1}
@@ -193,40 +139,43 @@ export default function GlassSculpture() {
       >
         {/* Outer glass shell */}
         <mesh scale={1.35}>
-          <icosahedronGeometry
-            args={[1, 2]}
-          />
+          <icosahedronGeometry args={[1, 2]} />
 
-          <MeshTransmissionMaterial
-            backside
-            samples={isMobile ? 2 : 6}
-            resolution={isMobile ? 96 : 192}
-            transmission={1}
-            thickness={0.8}
-            roughness={0.12}
-            ior={1.35}
-            chromaticAberration={
-              isMobile ? 0.025 : 0.05
-            }
-            anisotropy={
-              isMobile ? 0 : 0.2
-            }
-            distortion={0.1}
-            distortionScale={0.26}
-            temporalDistortion={
-              isMobile ? 0 : 0.06
-            }
-            color="#a5b4fc"
-            attenuationColor="#6366f1"
-            attenuationDistance={1.5}
-          />
+          {isMobile ? (
+            <meshPhysicalMaterial
+              color="#a5b4fc"
+              metalness={0.12}
+              roughness={0.14}
+              transparent
+              opacity={0.32}
+              clearcoat={1}
+              clearcoatRoughness={0.08}
+              depthWrite={false}
+            />
+          ) : (
+            <MeshTransmissionMaterial
+              backside
+              samples={6}
+              resolution={192}
+              transmission={1}
+              thickness={0.8}
+              roughness={0.12}
+              ior={1.35}
+              chromaticAberration={0.05}
+              anisotropy={0.2}
+              distortion={0.1}
+              distortionScale={0.26}
+              temporalDistortion={0.06}
+              color="#a5b4fc"
+              attenuationColor="#6366f1"
+              attenuationDistance={1.5}
+            />
+          )}
         </mesh>
 
         {/* Outer wire structure */}
         <mesh scale={1.39}>
-          <icosahedronGeometry
-            args={[1, 2]}
-          />
+          <icosahedronGeometry args={[1, 2]} />
 
           <meshBasicMaterial
             color="#818cf8"
@@ -241,9 +190,7 @@ export default function GlassSculpture() {
           ref={coreRef}
           scale={0.62}
         >
-          <octahedronGeometry
-            args={[1, 2]}
-          />
+          <octahedronGeometry args={[1, 2]} />
 
           <meshStandardMaterial
             color="#6366f1"
@@ -258,9 +205,7 @@ export default function GlassSculpture() {
 
         {/* Inner wire geometry */}
         <mesh scale={0.42}>
-          <icosahedronGeometry
-            args={[1, 1]}
-          />
+          <icosahedronGeometry args={[1, 1]} />
 
           <meshBasicMaterial
             color="#67e8f9"
@@ -275,9 +220,7 @@ export default function GlassSculpture() {
           ref={ringOneRef}
           rotation={[0.8, 0.2, 0]}
         >
-          <torusGeometry
-            args={[1.75, 0.006, 8, 144]}
-          />
+          <torusGeometry args={[1.75, 0.006, 8, 144]} />
 
           <meshBasicMaterial
             color="#818cf8"
@@ -291,9 +234,7 @@ export default function GlassSculpture() {
           ref={ringTwoRef}
           rotation={[1.2, 0.8, 0.6]}
         >
-          <torusGeometry
-            args={[1.95, 0.004, 8, 144]}
-          />
+          <torusGeometry args={[1.95, 0.004, 8, 144]} />
 
           <meshBasicMaterial
             color="#22d3ee"
@@ -307,9 +248,7 @@ export default function GlassSculpture() {
           ref={ringThreeRef}
           rotation={[0.2, 1.2, 0.8]}
         >
-          <torusGeometry
-            args={[2.12, 0.003, 8, 144]}
-          />
+          <torusGeometry args={[2.12, 0.003, 8, 144]} />
 
           <meshBasicMaterial
             color="#c4b5fd"
@@ -318,35 +257,23 @@ export default function GlassSculpture() {
           />
         </mesh>
 
-        {/* Energy point */}
+        {/* Energy points */}
         <mesh position={[1.5, 0.8, 0.2]}>
-          <sphereGeometry
-            args={[0.045, 12, 12]}
-          />
+          <sphereGeometry args={[0.045, 12, 12]} />
 
-          <meshBasicMaterial
-            color="#67e8f9"
-          />
+          <meshBasicMaterial color="#67e8f9" />
         </mesh>
 
         <mesh position={[-1.6, -0.5, 0.1]}>
-          <sphereGeometry
-            args={[0.035, 12, 12]}
-          />
+          <sphereGeometry args={[0.035, 12, 12]} />
 
-          <meshBasicMaterial
-            color="#a5b4fc"
-          />
+          <meshBasicMaterial color="#a5b4fc" />
         </mesh>
 
         <mesh position={[0.2, -1.65, 0]}>
-          <sphereGeometry
-            args={[0.03, 12, 12]}
-          />
+          <sphereGeometry args={[0.03, 12, 12]} />
 
-          <meshBasicMaterial
-            color="#818cf8"
-          />
+          <meshBasicMaterial color="#818cf8" />
         </mesh>
       </Float>
     </group>
