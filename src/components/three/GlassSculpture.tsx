@@ -27,7 +27,9 @@ export default function GlassSculpture() {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const mediaQuery = window.matchMedia(
+      "(max-width: 767px)"
+    );
 
     const updateDevice = () => {
       setIsMobile(mediaQuery.matches);
@@ -137,40 +139,27 @@ export default function GlassSculpture() {
         rotationIntensity={0.12}
         floatIntensity={0.16}
       >
-        {/* Outer glass shell */}
+        {/* Original glass shell with optimized mobile settings */}
         <mesh scale={1.35}>
           <icosahedronGeometry args={[1, 2]} />
 
-          {isMobile ? (
-            <meshPhysicalMaterial
-              color="#a5b4fc"
-              metalness={0.12}
-              roughness={0.14}
-              transparent
-              opacity={0.32}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-              depthWrite={false}
-            />
-          ) : (
-            <MeshTransmissionMaterial
-              backside
-              samples={6}
-              resolution={192}
-              transmission={1}
-              thickness={0.8}
-              roughness={0.12}
-              ior={1.35}
-              chromaticAberration={0.05}
-              anisotropy={0.2}
-              distortion={0.1}
-              distortionScale={0.26}
-              temporalDistortion={0.06}
-              color="#a5b4fc"
-              attenuationColor="#6366f1"
-              attenuationDistance={1.5}
-            />
-          )}
+          <MeshTransmissionMaterial
+            backside
+            samples={isMobile ? 2 : 6}
+            resolution={isMobile ? 96 : 192}
+            transmission={1}
+            thickness={0.8}
+            roughness={0.12}
+            ior={1.35}
+            chromaticAberration={0.05}
+            anisotropy={0.2}
+            distortion={0.1}
+            distortionScale={0.26}
+            temporalDistortion={0.06}
+            color="#a5b4fc"
+            attenuationColor="#6366f1"
+            attenuationDistance={1.5}
+          />
         </mesh>
 
         {/* Outer wire structure */}
