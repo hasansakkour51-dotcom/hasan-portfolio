@@ -1,7 +1,5 @@
-import Link from "next/link";
 
 import MobileMenu from "./MobileMenu";
-
 import "./Navbar.css";
 
 const navItems = [
@@ -35,8 +33,7 @@ export default function Navbar() {
   return (
     <header className="site-navbar">
       <div className="navbar-inner">
-        {/* Logo */}
-        <Link
+        <a
           href="#home"
           className="navbar-logo"
           aria-label="Hasan Saqour home"
@@ -49,15 +46,14 @@ export default function Navbar() {
             HASAN
             <span>SAQOUR</span>
           </span>
-        </Link>
+        </a>
 
-        {/* Desktop navigation */}
         <nav
           className="navbar-nav"
           aria-label="Main navigation"
         >
           {navItems.map((item, index) => (
-            <Link
+            <a
               key={item.href}
               href={item.href}
               className="navbar-link"
@@ -66,14 +62,11 @@ export default function Navbar() {
                 {String(index + 1).padStart(2, "0")}
               </span>
 
-              <span>
-                {item.label}
-              </span>
-            </Link>
+              <span>{item.label}</span>
+            </a>
           ))}
         </nav>
 
-        {/* Right side */}
         <div className="navbar-right">
           <a
             href="#contact"
@@ -81,9 +74,7 @@ export default function Navbar() {
           >
             <span className="navbar-status-dot" />
 
-            <span>
-              AVAILABLE
-            </span>
+            <span>AVAILABLE</span>
           </a>
 
           <MobileMenu items={navItems} />

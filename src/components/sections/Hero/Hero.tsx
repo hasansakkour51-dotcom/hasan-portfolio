@@ -65,16 +65,15 @@ export default function Hero() {
               </span>
             </HeroReveal>
 
-            <HeroReveal delay={0.32}>
-              <h1 id="hero-title" dir="rtl">
-                أبني تجارب
-                <span className="hero-title-line">
-                  <span className="hero-title-accent">رقمية</span>
-                  <span className="hero-title-period">.</span>
-                </span>
-                تستحق أن تُذكر.
-              </h1>
-            </HeroReveal>
+            {/* Keep the LCP heading visible immediately */}
+            <h1 id="hero-title" dir="rtl">
+              أبني تجارب
+              <span className="hero-title-line">
+                <span className="hero-title-accent">رقمية</span>
+                <span className="hero-title-period">.</span>
+              </span>
+              تستحق أن تُذكر.
+            </h1>
 
             <HeroLineReveal delay={0.55}>
               <div className="hero-heading-underline" />

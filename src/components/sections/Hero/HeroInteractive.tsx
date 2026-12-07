@@ -2,19 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { useCallback, useRef } from "react";
 
 import {
   ArrowUpRight,
@@ -28,425 +16,174 @@ import TechBadge from "./TechBadge";
 export default function HeroInteractive() {
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
+  const boundsRef = useRef<DOMRect | null>(null);
 
-  const [isTouchDevice, setIsTouchDevice] =
-    useState(false);
+  const updateCard = useCallback((x: number, y: number) => {
+    const card = cardRef.current;
 
-  const rotateX = useSpring(
-    useTransform(
-      pointerY,
-      [-0.5, 0.5],
-      [9, -9]
-    ),
-    {
-      stiffness: 120,
-      damping: 20,
-      mass: 0.55,
-    }
-  );
+    if (!card) return;
 
-  const rotateY = useSpring(
-    useTransform(
-      pointerX,
-      [-0.5, 0.5],
-      [-11, 11]
-    ),
-    {
-      stiffness: 120,
-      damping: 20,
-      mass: 0.55,
-    }
-  );
+    const rotateX = -y * 9;
+    const rotateY = x * 11;
 
-  const glareX = useTransform(
-    pointerX,
-    [-0.5, 0.5],
-    ["0%", "100%"]
-  );
-
-  const glareY = useTransform(
-    pointerY,
-    [-0.5, 0.5],
-    ["0%", "100%"]
-  );
-
-  const glare = useMotionTemplate`
-    radial-gradient(
-      circle at ${glareX} ${glareY},
-      rgba(255,255,255,.2),
-      transparent 38%
-    )
-  `;
-
-  /*
-   * Detect touch / coarse pointer devices.
-   */
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(
-      "(pointer: coarse)"
+    card.style.setProperty(
+      "--hero-rotate-x",
+      `${rotateX}deg`
     );
 
-    const updatePointerMode = () => {
-      setIsTouchDevice(mediaQuery.matches);
-    };
-
-    updatePointerMode();
-
-    mediaQuery.addEventListener(
-      "change",
-      updatePointerMode
+    card.style.setProperty(
+      "--hero-rotate-y",
+      `${rotateY}deg`
     );
 
-    return () => {
-      mediaQuery.removeEventListener(
-        "change",
-        updatePointerMode
-      );
-    };
+    card.style.setProperty(
+      "--hero-glare-x",
+      `${(x + 0.5) * 100}%`
+    );
+
+    card.style.setProperty(
+      "--hero-glare-y",
+      `${(y + 0.5) * 100}%`
+    );
   }, []);
 
-  /*
-   * Device orientation / gyroscope.
-   *
-   * iOS requires permission from a user gesture.
-   * Android and other browsers can usually listen
-   * directly.
-   */
-  useEffect(() => {
-    if (!isTouchDevice) {
-      return;
-    }
+  const resetCard = useCallback(() => {
+    boundsRef.current = null;
 
-    const DeviceOrientationEventClass =
-      window.DeviceOrientationEvent;
+    const card = cardRef.current;
 
-    if (!DeviceOrientationEventClass) {
-      return;
-    }
+    if (!card) return;
 
-    const requestPermission =
-      (
-        DeviceOrientationEventClass as typeof DeviceOrientationEvent & {
-          requestPermission?: () => Promise<
-            "granted" | "denied"
-          >;
-        }
-      ).requestPermission;
+    card.style.setProperty("--hero-rotate-x", "0deg");
+    card.style.setProperty("--hero-rotate-y", "0deg");
+    card.style.setProperty("--hero-glare-x", "50%");
+    card.style.setProperty("--hero-glare-y", "50%");
+  }, []);
 
-    const handleOrientation = (
-      event: DeviceOrientationEvent
-    ) => {
-      const gamma =
-        event.gamma ?? 0;
+  const handlePointerEnter = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "touch") return;
 
-      const beta =
-        event.beta ?? 45;
+      boundsRef.current =
+        event.currentTarget.getBoundingClientRect();
+    },
+    []
+  );
 
-      /*
-       * gamma:
-       * left / right
-       *
-       * beta:
-       * forward / backward
-       *
-       * Values are clamped to keep the
-       * 3D effect subtle and premium.
-       */
-      const normalizedX = Math.max(
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "touch") {
+        const rect = boundsRef.current;
+
+        if (!rect) return;
+
+        const x = Math.max(
+          -0.5,
+          Math.min(
+            0.5,
+            (event.clientX - rect.left) / rect.width - 0.5
+          )
+        );
+
+        const y = Math.max(
+          -0.5,
+          Math.min(
+            0.5,
+            (event.clientY - rect.top) / rect.height - 0.5
+          )
+        );
+
+        updateCard(x, y);
+        return;
+      }
+
+      const rect = boundsRef.current;
+
+      if (!rect) return;
+
+      const x = Math.max(
         -0.5,
         Math.min(
           0.5,
-          gamma / 35
+          (event.clientX - rect.left) / rect.width - 0.5
         )
       );
 
-      const normalizedY = Math.max(
+      const y = Math.max(
         -0.5,
         Math.min(
           0.5,
-          (beta - 45) / 35
+          (event.clientY - rect.top) / rect.height - 0.5
         )
       );
 
-      pointerX.set(normalizedX);
-      pointerY.set(normalizedY);
-    };
+      updateCard(x, y);
+    },
+    [updateCard]
+  );
 
-    /*
-     * iOS Safari.
-     *
-     * Permission must be requested after
-     * a user interaction.
-     */
-    if (
-      typeof requestPermission ===
-      "function"
-    ) {
-      const handleFirstTouch = () => {
-        requestPermission()
-          .then((permission) => {
-            if (
-              permission === "granted"
-            ) {
-              window.addEventListener(
-                "deviceorientation",
-                handleOrientation,
-                true
-              );
-            }
-          })
-          .catch(() => {
-            /*
-             * Gyroscope denied or unavailable.
-             * Touch drag remains available as fallback.
-             */
-          });
-      };
+  const handlePointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      boundsRef.current =
+        event.currentTarget.getBoundingClientRect();
 
-      window.addEventListener(
-        "touchstart",
-        handleFirstTouch,
-        {
-          passive: true,
-          once: true,
-        }
-      );
+      if (event.pointerType === "touch") {
+        const rect = boundsRef.current;
 
-      return () => {
-        window.removeEventListener(
-          "touchstart",
-          handleFirstTouch
+        const x = Math.max(
+          -0.5,
+          Math.min(
+            0.5,
+            (event.clientX - rect.left) / rect.width - 0.5
+          )
         );
 
-        window.removeEventListener(
-          "deviceorientation",
-          handleOrientation,
-          true
+        const y = Math.max(
+          -0.5,
+          Math.min(
+            0.5,
+            (event.clientY - rect.top) / rect.height - 0.5
+          )
         );
-      };
-    }
 
-    /*
-     * Browsers that don't require
-     * explicit permission.
-     */
-    window.addEventListener(
-      "deviceorientation",
-      handleOrientation,
-      true
-    );
-
-    return () => {
-      window.removeEventListener(
-        "deviceorientation",
-        handleOrientation,
-        true
-      );
-    };
-  }, [
-    isTouchDevice,
-    pointerX,
-    pointerY,
-  ]);
-
-  /*
-   * Touch drag fallback.
-   */
-  function handleTouchMove(
-    event: React.TouchEvent<HTMLDivElement>
-  ) {
-    if (!cardRef.current) {
-      return;
-    }
-
-    const touch =
-      event.touches[0];
-
-    if (!touch) {
-      return;
-    }
-
-    const rect =
-      cardRef.current.getBoundingClientRect();
-
-    const x = Math.max(
-      -0.5,
-      Math.min(
-        0.5,
-        (touch.clientX -
-          rect.left) /
-          rect.width -
-          0.5
-      )
-    );
-
-    const y = Math.max(
-      -0.5,
-      Math.min(
-        0.5,
-        (touch.clientY -
-          rect.top) /
-          rect.height -
-          0.5
-      )
-    );
-
-    pointerX.set(x);
-    pointerY.set(y);
-  }
-
-  function handleTouchEnd() {
-    pointerX.set(0);
-    pointerY.set(0);
-  }
-
-  /*
-   * Original desktop mouse interaction.
-   */
-  function handlePointerMove(
-    event: React.PointerEvent<HTMLDivElement>
-  ) {
-    if (
-      event.pointerType === "touch" ||
-      !cardRef.current
-    ) {
-      return;
-    }
-
-    const rect =
-      cardRef.current.getBoundingClientRect();
-
-    pointerX.set(
-      (event.clientX -
-        rect.left) /
-        rect.width -
-        0.5
-    );
-
-    pointerY.set(
-      (event.clientY -
-        rect.top) /
-        rect.height -
-        0.5
-    );
-  }
-
-  function handlePointerLeave() {
-    pointerX.set(0);
-    pointerY.set(0);
-  }
+        updateCard(x, y);
+      }
+    },
+    [updateCard]
+  );
 
   return (
     <div className="hero-visual">
       <div className="hero-visual-glow hero-visual-glow-one" />
       <div className="hero-visual-glow hero-visual-glow-two" />
 
-      <motion.div
-        className="hero-visual-orbit hero-visual-orbit-one"
-        animate={{ rotate: 360 }}
-        transition={{
-          duration: 36,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      >
+      <div className="hero-visual-orbit hero-visual-orbit-one">
         <span className="hero-orbit-node" />
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="hero-visual-orbit hero-visual-orbit-two"
-        animate={{ rotate: -360 }}
-        transition={{
-          duration: 48,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      >
+      <div className="hero-visual-orbit hero-visual-orbit-two">
         <span className="hero-orbit-node hero-orbit-node-cyan" />
-      </motion.div>
+      </div>
 
       <div className="hero-visual-grid" />
 
-      <motion.div
+      <div
         ref={cardRef}
         className="hero-portrait-stage"
+        onPointerEnter={handlePointerEnter}
+        onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        whileTap={{
-          scale: 0.97,
-        }}
-        style={{
-          rotateX,
-          rotateY,
-          transformPerspective: 1100,
-          touchAction: "none",
-        }}
-        initial={{
-          opacity: 0,
-          y: 55,
-          scale: 0.92,
-        }}
-        animate={{
-          opacity: 1,
-          y: isTouchDevice
-            ? [0, -5, 0]
-            : 0,
-          scale: 1,
-          rotateY: isTouchDevice
-            ? [0, 0.8, 0]
-            : undefined,
-        }}
-        transition={{
-          opacity: {
-            duration: 1.1,
-            delay: 0.25,
-            ease: [0.16, 1, 0.3, 1],
-          },
-
-          y: isTouchDevice
-            ? {
-                duration: 5.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }
-            : {
-                duration: 1.1,
-                delay: 0.25,
-                ease: [0.16, 1, 0.3, 1],
-              },
-
-          scale: {
-            duration: 1.1,
-            delay: 0.25,
-            ease: [0.16, 1, 0.3, 1],
-          },
-
-          rotateY: isTouchDevice
-            ? {
-                duration: 7,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }
-            : undefined,
-        }}
+        onPointerLeave={resetCard}
+        onPointerUp={resetCard}
+        onPointerCancel={resetCard}
       >
         <div className="hero-portrait-backlight" />
 
         <div className="hero-portrait-frame">
           <div className="hero-portrait-topline">
             <div className="hero-portrait-brand">
-              <span className="hero-brand-symbol">
-                H.
-              </span>
-
-              <span>
-                HASAN SAQOUR
-              </span>
+              <span className="hero-brand-symbol">H.</span>
+              <span>HASAN SAQOUR</span>
             </div>
 
             <div className="hero-availability">
@@ -469,12 +206,7 @@ export default function HeroInteractive() {
             <div className="hero-image-grain" />
           </div>
 
-          <motion.div
-            className="hero-portrait-glare"
-            style={{
-              background: glare,
-            }}
-          />
+          <div className="hero-portrait-glare" />
 
           <div className="hero-portrait-bottomline">
             <div>
@@ -495,7 +227,7 @@ export default function HeroInteractive() {
 
         <div className="hero-portrait-corner hero-corner-tl" />
         <div className="hero-portrait-corner hero-corner-br" />
-      </motion.div>
+      </div>
 
       <TechBadge
         className="hero-badge-react"
@@ -515,58 +247,20 @@ export default function HeroInteractive() {
         symbol="TS"
       />
 
-      <motion.div
-        className="hero-floating-note hero-note-top"
-        initial={{
-          opacity: 0,
-          x: 20,
-        }}
-        animate={{
-          opacity: 1,
-          x: 0,
-        }}
-        transition={{
-          delay: 1,
-          duration: 0.7,
-        }}
-      >
+      <div className="hero-floating-note hero-note-top">
         <Sparkles size={15} />
+        <span>CRAFTED WITH PRECISION</span>
+      </div>
 
-        <span>
-          CRAFTED WITH PRECISION
-        </span>
-      </motion.div>
-
-      <motion.div
-        className="hero-floating-note hero-note-bottom"
-        initial={{
-          opacity: 0,
-          x: -20,
-        }}
-        animate={{
-          opacity: 1,
-          x: 0,
-        }}
-        transition={{
-          delay: 1.15,
-          duration: 0.7,
-        }}
-      >
+      <div className="hero-floating-note hero-note-bottom">
         <Code2 size={16} />
-
-        <span>
-          ENGINEERED FOR PERFORMANCE
-        </span>
-
+        <span>ENGINEERED FOR PERFORMANCE</span>
         <ArrowUpRight size={14} />
-      </motion.div>
+      </div>
 
       <div className="hero-visual-coordinate">
         <Layers3 size={13} />
-
-        <span>
-          51°30' N — DIGITAL SPACE
-        </span>
+        <span>51°30' N — DIGITAL SPACE</span>
       </div>
     </div>
   );

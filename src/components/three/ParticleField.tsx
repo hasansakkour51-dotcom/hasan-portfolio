@@ -1,6 +1,8 @@
+
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useRef,
 } from "react";
@@ -12,6 +14,8 @@ import {
 import * as THREE from "three";
 
 const PARTICLE_COUNT = 900;
+
+const MOBILE_UPDATE_INTERVAL = 1 / 30;
 
 const SECTION_SPREAD = [
   1,
@@ -50,9 +54,7 @@ function getSectionValue(
     );
 
   const index =
-    Math.floor(
-      safePosition
-    );
+    Math.floor(safePosition);
 
   const nextIndex =
     Math.min(
@@ -62,8 +64,7 @@ function getSectionValue(
 
   const progress =
     THREE.MathUtils.smoothstep(
-      safePosition -
-        index,
+      safePosition - index,
       0,
       1
     );
@@ -80,19 +81,47 @@ export default function ParticleField() {
     useRef<THREE.Points>(null);
 
   const materialRef =
-    useRef<THREE.PointsMaterial>(
-      null
-    );
+    useRef<THREE.PointsMaterial>(null);
 
   const mouse =
-    useRef(
-      new THREE.Vector2()
-    );
+    useRef(new THREE.Vector2());
 
   const targetMouse =
-    useRef(
-      new THREE.Vector2()
+    useRef(new THREE.Vector2());
+
+  const isMobile =
+    useRef(false);
+
+  const updateAccumulator =
+    useRef(0);
+
+  useEffect(() => {
+    const mobileQuery =
+      window.matchMedia(
+        "(max-width: 767px)"
+      );
+
+    const updateDevice = () => {
+      isMobile.current =
+        mobileQuery.matches;
+
+      updateAccumulator.current = 0;
+    };
+
+    updateDevice();
+
+    mobileQuery.addEventListener(
+      "change",
+      updateDevice
     );
+
+    return () => {
+      mobileQuery.removeEventListener(
+        "change",
+        updateDevice
+      );
+    };
+  }, []);
 
   const {
     geometry,
@@ -101,14 +130,12 @@ export default function ParticleField() {
   } = useMemo(() => {
     const positions =
       new Float32Array(
-        PARTICLE_COUNT *
-          3
+        PARTICLE_COUNT * 3
       );
 
     const base =
       new Float32Array(
-        PARTICLE_COUNT *
-          3
+        PARTICLE_COUNT * 3
       );
 
     const data =
@@ -118,57 +145,31 @@ export default function ParticleField() {
 
     for (
       let i = 0;
-      i <
-      PARTICLE_COUNT;
+      i < PARTICLE_COUNT;
       i++
     ) {
-      const index =
-        i * 3;
+      const index = i * 3;
 
       const x =
-        (Math.random() -
-          0.5) *
-        13;
+        (Math.random() - 0.5) * 13;
 
       const y =
-        (Math.random() -
-          0.5) *
-        9;
+        (Math.random() - 0.5) * 9;
 
       const z =
-        (Math.random() -
-          0.5) *
-        10;
+        (Math.random() - 0.5) * 10;
 
-      positions[
-        index
-      ] = x;
+      positions[index] = x;
+      positions[index + 1] = y;
+      positions[index + 2] = z;
 
-      positions[
-        index + 1
-      ] = y;
-
-      positions[
-        index + 2
-      ] = z;
-
-      base[
-        index
-      ] = x;
-
-      base[
-        index + 1
-      ] = y;
-
-      base[
-        index + 2
-      ] = z;
+      base[index] = x;
+      base[index + 1] = y;
+      base[index + 2] = z;
 
       data[i] = {
         speed:
-          0.15 +
-          Math.random() *
-            0.45,
+          0.15 + Math.random() * 0.45,
 
         phase:
           Math.random() *
@@ -179,9 +180,7 @@ export default function ParticleField() {
           Math.random(),
 
         drift:
-          0.3 +
-          Math.random() *
-            0.7,
+          0.3 + Math.random() * 0.7,
       };
     }
 
@@ -192,7 +191,9 @@ export default function ParticleField() {
       new THREE.BufferAttribute(
         positions,
         3
-      ).setUsage(THREE.DynamicDrawUsage);
+      ).setUsage(
+        THREE.DynamicDrawUsage
+      );
 
     particleGeometry.setAttribute(
       "position",
@@ -200,19 +201,12 @@ export default function ParticleField() {
     );
 
     return {
-      geometry:
-        particleGeometry,
-
-      basePositions:
-        base,
-
-      particleData:
-        data,
+      geometry: particleGeometry,
+      basePositions: base,
+      particleData: data,
     };
   }, []);
 
-  // The particle buffer is stable for the component lifetime.
-  // Cache its typed array once instead of looking it up every frame.
   const positionAttribute =
     geometry.getAttribute(
       "position"
@@ -231,8 +225,7 @@ export default function ParticleField() {
       }
 
       const sceneData =
-        state.scene
-          .userData;
+        state.scene.userData;
 
       const mouseX =
         sceneData.mouseX ??
@@ -243,28 +236,18 @@ export default function ParticleField() {
         state.pointer.y;
 
       const scroll =
-        sceneData.scroll ??
-        0;
+        sceneData.scroll ?? 0;
 
       const time =
         sceneData.time ??
-        state.clock
-          .elapsedTime;
+        state.clock.elapsedTime;
 
       const sectionPosition =
         sceneData.sectionPosition ??
         scroll * 4;
 
-      /*
-       * Smooth shared
-       * interaction input.
-       */
       const smoothing =
-        1 -
-        Math.exp(
-          -delta *
-            3
-        );
+        1 - Math.exp(-delta * 3);
 
       targetMouse.current.set(
         mouseX,
@@ -273,15 +256,15 @@ export default function ParticleField() {
 
       mouse.current.lerp(
         targetMouse.current,
-        smoothing *
-          0.7
+        smoothing * 0.7
       );
 
-      /*
-       * Calculate section
-       * values only once per
-       * frame.
-       */
+      const currentMouseX =
+        mouse.current.x;
+
+      const currentMouseY =
+        mouse.current.y;
+
       const spread =
         getSectionValue(
           sectionPosition,
@@ -295,238 +278,142 @@ export default function ParticleField() {
         );
 
       /*
-       * Cache mouse values.
+       * Mobile:
+       * Update particle positions at 30 FPS.
        *
-       * This avoids repeated
-       * ref/property lookups
-       * inside the 900-particle
-       * loop.
+       * Desktop:
+       * Keep the original per-frame updates.
        */
-      const currentMouseX =
-        mouse.current.x;
+      let shouldUpdateParticles = true;
 
-      const currentMouseY =
-        mouse.current.y;
-
-      /*
-       * Precalculate values
-       * used by every particle.
-       */
-      const mouseXScale =
-        currentMouseX;
-
-      const mouseYScale =
-        currentMouseY;
-
-      const inverseX =
-        1 / 6.5;
-
-      const inverseY =
-        1 / 4.5;
-
-      /*
-       * Update particles.
-       *
-       * The visual formula remains
-       * the same, but we avoid
-       * sqrt() for every particle.
-       */
-      for (
-        let i = 0;
-        i <
-        PARTICLE_COUNT;
-        i++
-      ) {
-        const index =
-          i * 3;
-
-        const baseX =
-          basePositions[
-            index
-          ];
-
-        const baseY =
-          basePositions[
-            index + 1
-          ];
-
-        const baseZ =
-          basePositions[
-            index + 2
-          ];
-
-        const particle =
-          particleData[
-            i
-          ];
-
-        /*
-         * Ambient motion.
-         */
-        const waveTime =
-          time *
-            particle.speed +
-          particle.phase;
-
-        const waveX =
-          Math.sin(
-            waveTime
-          ) *
-          0.12 *
-          particle.drift;
-
-        const waveY =
-          Math.cos(
-            waveTime
-          ) *
-          0.16 *
-          particle.drift;
-
-        /*
-         * Scroll depth.
-         */
-        const scrollDrift =
-          scroll *
-          (0.25 +
-            particle.depth *
-              0.45);
-
-        /*
-         * Interactive magnetic
-         * response.
-         */
-        const distanceX =
-          baseX *
-            inverseX -
-          currentMouseX;
-
-        const distanceY =
-          baseY *
-            inverseY +
-          currentMouseY;
-
-        /*
-         * Instead of:
-         *
-         * sqrt(x² + y²)
-         *
-         * compare squared
-         * distance first.
-         *
-         * This avoids one expensive
-         * sqrt operation per particle.
-         */
-        const distanceSquared =
-          distanceX *
-            distanceX +
-          distanceY *
-            distanceY;
-
-        let magneticStrength =
-          0;
+      if (isMobile.current) {
+        updateAccumulator.current += delta;
 
         if (
-          distanceSquared <
-          1
+          updateAccumulator.current <
+          MOBILE_UPDATE_INTERVAL
         ) {
-          /*
-           * sqrt is only calculated
-           * for particles actually
-           * inside the magnetic
-           * influence.
-           *
-           * Most particles skip it.
-           */
-          const distance =
-            Math.sqrt(
-              distanceSquared
-            );
-
-          magneticStrength =
-            (1 -
-              distance) *
-            0.16;
+          shouldUpdateParticles = false;
+        } else {
+          updateAccumulator.current %=
+            MOBILE_UPDATE_INTERVAL;
         }
-
-        const magneticX =
-          -distanceX *
-          magneticStrength;
-
-        const magneticY =
-          -distanceY *
-          magneticStrength;
-
-        /*
-         * Section expansion.
-         */
-        const sectionX =
-          baseX *
-          spread;
-
-        const sectionY =
-          baseY *
-          spread;
-
-        /*
-         * Same final positions
-         * as before.
-         */
-        positions[
-          index
-        ] =
-          sectionX +
-          waveX +
-          magneticX +
-          currentMouseX *
-            particle.depth *
-            0.12;
-
-        positions[
-          index + 1
-        ] =
-          sectionY +
-          waveY +
-          magneticY -
-          scrollDrift *
-            0.08;
-
-        /*
-         * Z movement.
-         */
-        positions[
-          index + 2
-        ] =
-          baseZ +
-          Math.sin(
-            time *
-              0.25 +
-              particle.phase
-          ) *
-            0.12 +
-          Math.cos(
-            time *
-              0.18 +
-              particle.phase
-          ) *
-            0.08;
       }
 
-      positionAttribute.needsUpdate =
-        true;
+      if (shouldUpdateParticles) {
+        const inverseX = 1 / 6.5;
+        const inverseY = 1 / 4.5;
+
+        for (
+          let i = 0;
+          i < PARTICLE_COUNT;
+          i++
+        ) {
+          const index = i * 3;
+
+          const baseX =
+            basePositions[index];
+
+          const baseY =
+            basePositions[index + 1];
+
+          const baseZ =
+            basePositions[index + 2];
+
+          const particle =
+            particleData[i];
+
+          const waveTime =
+            time * particle.speed +
+            particle.phase;
+
+          const waveX =
+            Math.sin(waveTime) *
+            0.12 *
+            particle.drift;
+
+          const waveY =
+            Math.cos(waveTime) *
+            0.16 *
+            particle.drift;
+
+          const scrollDrift =
+            scroll *
+            (0.25 + particle.depth * 0.45);
+
+          const distanceX =
+            baseX * inverseX -
+            currentMouseX;
+
+          const distanceY =
+            baseY * inverseY +
+            currentMouseY;
+
+          const distanceSquared =
+            distanceX * distanceX +
+            distanceY * distanceY;
+
+          let magneticStrength = 0;
+
+          if (distanceSquared < 1) {
+            const distance =
+              Math.sqrt(distanceSquared);
+
+            magneticStrength =
+              (1 - distance) * 0.16;
+          }
+
+          const magneticX =
+            -distanceX * magneticStrength;
+
+          const magneticY =
+            -distanceY * magneticStrength;
+
+          const sectionX =
+            baseX * spread;
+
+          const sectionY =
+            baseY * spread;
+
+          positions[index] =
+            sectionX +
+            waveX +
+            magneticX +
+            currentMouseX *
+              particle.depth *
+              0.12;
+
+          positions[index + 1] =
+            sectionY +
+            waveY +
+            magneticY -
+            scrollDrift * 0.08;
+
+          positions[index + 2] =
+            baseZ +
+            Math.sin(
+              time * 0.25 +
+              particle.phase
+            ) * 0.12 +
+            Math.cos(
+              time * 0.18 +
+              particle.phase
+            ) * 0.08;
+        }
+
+        positionAttribute.needsUpdate = true;
+      }
 
       /*
-       * Whole particle field
-       * interaction.
+       * Keep the whole particle field responsive
+       * on every rendered frame.
        */
       const targetRotationY =
-        currentMouseX *
-          0.035 +
-        scroll *
-          0.08;
+        currentMouseX * 0.035 +
+        scroll * 0.08;
 
       const targetRotationX =
-        -currentMouseY *
-        0.025;
+        -currentMouseY * 0.025;
 
       points.rotation.y =
         THREE.MathUtils.lerp(
@@ -542,19 +429,9 @@ export default function ParticleField() {
           smoothing
         );
 
-      /*
-       * Very subtle continuous
-       * rotation.
-       */
       points.rotation.z +=
-        delta *
-        0.008 *
-        flow;
+        delta * 0.008 * flow;
 
-      /*
-       * Section-based material
-       * response.
-       */
       const material =
         materialRef.current;
 
@@ -562,18 +439,14 @@ export default function ParticleField() {
         material.opacity =
           THREE.MathUtils.lerp(
             material.opacity,
-            0.38 +
-              flow *
-                0.08,
+            0.38 + flow * 0.08,
             smoothing
           );
 
         material.size =
           THREE.MathUtils.lerp(
             material.size,
-            0.016 +
-              flow *
-                0.002,
+            0.016 + flow * 0.002,
             smoothing
           );
       }
@@ -586,20 +459,14 @@ export default function ParticleField() {
       geometry={geometry}
     >
       <pointsMaterial
-        ref={
-          materialRef
-        }
+        ref={materialRef}
         size={0.018}
         color="#9fa8ff"
         transparent
         opacity={0.46}
         sizeAttenuation
-        depthWrite={
-          false
-        }
-        blending={
-          THREE.AdditiveBlending
-        }
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
       />
     </points>
   );
