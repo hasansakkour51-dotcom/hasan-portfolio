@@ -1365,6 +1365,7 @@
   
     .hero-portrait-bottomline strong {
       font-size: 0.8125rem;
+     
     }
   
     .hero-portrait-index {
@@ -1384,6 +1385,7 @@
     .hero-badge-ts {
       inset-block-end: 13%;
       inset-inline-start: 0;
+      margin-block-end: 1rem;
     }
   
     .hero-tech-badge-inner {

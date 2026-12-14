@@ -210,10 +210,7 @@ export default function HeroInteractive() {
 
           <div className="hero-portrait-bottomline">
             <div>
-              <span className="hero-portrait-role">
-                SOFTWARE ENGINEER
-              </span>
-
+           
               <strong>
                 Building digital experiences.
               </strong>
@@ -254,7 +251,7 @@ export default function HeroInteractive() {
 
       <div className="hero-floating-note hero-note-bottom">
         <Code2 size={16} />
-        <span>ENGINEERED FOR PERFORMANCE</span>
+       
         <ArrowUpRight size={14} />
       </div>
 
