@@ -61,20 +61,35 @@ export default function ArchitectureInteractive() {
       <div className="architecture-panel-glow" aria-hidden="true" />
 
       <div className="architecture-panel-header">
-        <div className="architecture-system-status">
-          <span className="architecture-status-indicator" />
+        <div className="architecture-system-status" dir="ltr">
+          <span
+            className="architecture-status-indicator"
+            aria-hidden="true"
+          />
           <span>SYSTEM ONLINE</span>
-          <span className="architecture-status-divider">/</span>
-          <span className="architecture-status-muted">STABLE STRUCTURE</span>
+          <span
+            className="architecture-status-divider"
+            aria-hidden="true"
+          >
+            /
+          </span>
+          <span className="architecture-status-muted">
+            STABLE STRUCTURE
+          </span>
         </div>
 
-        <div className="architecture-panel-coordinate">
+        <div className="architecture-panel-coordinate" dir="ltr">
           <span>HS — 002</span>
           <span>34° / 08°</span>
         </div>
       </div>
 
-      <div className="architecture-system-stage">
+      <div
+        className="architecture-system-stage"
+        dir="ltr"
+        role="img"
+        aria-label="System architecture diagram showing the central architecture core, React and Next.js components, and their connections."
+      >
         <div className="architecture-orbit architecture-orbit-one">
           <motion.span
             className="architecture-orbit-point point-one"
@@ -121,8 +136,12 @@ export default function ArchitectureInteractive() {
             <Layers3 size={27} strokeWidth={1.5} />
           </motion.div>
 
-          <span className="architecture-center-overline">SYSTEM CORE</span>
+          <span className="architecture-center-overline">
+            SYSTEM CORE
+          </span>
+
           <strong>ARCHITECTURE</strong>
+
           <span className="architecture-center-caption">
             STRUCTURE · LOGIC · SCALE
           </span>
@@ -130,36 +149,43 @@ export default function ArchitectureInteractive() {
 
         <motion.div
           className="architecture-tech-node architecture-tech-node-react"
-          whileHover={reducedMotion ? undefined : { y: -5, scale: 1.04 }}
+          whileHover={
+            reducedMotion ? undefined : { y: -5, scale: 1.04 }
+          }
         >
           <div className="architecture-tech-icon">
             <Boxes size={17} />
           </div>
+
           <div>
             <strong>React</strong>
             <span>COMPONENTS</span>
           </div>
+
           <span className="architecture-node-signal" />
         </motion.div>
 
         <motion.div
           className="architecture-tech-node architecture-tech-node-next"
-          whileHover={reducedMotion ? undefined : { y: -5, scale: 1.04 }}
+          whileHover={
+            reducedMotion ? undefined : { y: -5, scale: 1.04 }
+          }
         >
           <div className="architecture-tech-icon">
             <Network size={17} />
           </div>
+
           <div>
             <strong>Next.js</strong>
             <span>APP ROUTER</span>
           </div>
+
           <span className="architecture-node-signal" />
         </motion.div>
 
         <div className="architecture-connection connection-one" />
         <div className="architecture-connection connection-two" />
         <div className="architecture-connection connection-three" />
-
 
         <div className="architecture-floating-label architecture-label-bottom">
           <Activity size={14} />
@@ -183,7 +209,13 @@ export default function ArchitectureInteractive() {
                 <span className="architecture-layer-number">
                   0{index + 1}
                 </span>
-                <Icon size={15} strokeWidth={1.7} />
+
+                <Icon
+                  size={15}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+
                 <span>{layer.label}</span>
               </div>
             );
@@ -191,16 +223,30 @@ export default function ArchitectureInteractive() {
         </div>
       </div>
 
-      <div className="architecture-panel-corner corner-top-left" />
-      <div className="architecture-panel-corner corner-bottom-right" />
+      <div
+        className="architecture-panel-corner corner-top-left"
+        aria-hidden="true"
+      />
 
-      <div className="architecture-panel-side-index">
+      <div
+        className="architecture-panel-corner corner-bottom-right"
+        aria-hidden="true"
+      />
+
+      <div
+        className="architecture-panel-side-index"
+        aria-hidden="true"
+      >
         <span>01</span>
         <span />
         <span>03</span>
       </div>
 
-      <div className="architecture-tech-rail" aria-label="Technology stack">
+      <div
+        className="architecture-tech-rail"
+        role="list"
+        aria-label="Technology stack"
+      >
         {technologies.map((technology) => {
           const Icon = technology.icon;
 
@@ -208,11 +254,18 @@ export default function ArchitectureInteractive() {
             <div
               className={`architecture-rail-item ${technology.className}`}
               key={technology.name}
+              role="listitem"
             >
-              <Icon size={15} strokeWidth={1.7} />
+              <Icon
+                size={15}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+
               <span className="architecture-rail-name">
                 {technology.name}
               </span>
+
               <span className="architecture-rail-detail">
                 {technology.detail}
               </span>

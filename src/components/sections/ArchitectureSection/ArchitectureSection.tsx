@@ -34,33 +34,52 @@ export default function ArchitectureSection() {
       className="architecture-section"
       aria-labelledby="architecture-title"
     >
-      <div className="architecture-section-noise" aria-hidden="true" />
+      <div
+        className="architecture-section-noise"
+        aria-hidden="true"
+      />
 
       <div className="architecture-container">
         <header className="architecture-heading">
           <div className="architecture-intro">
-            <span className="architecture-kicker">
-              <span className="architecture-kicker-dot" />
+            <span className="architecture-kicker" dir="ltr">
+              <span
+                className="architecture-kicker-dot"
+                aria-hidden="true"
+              />
               HOW I BUILD
-              <span className="architecture-kicker-line" />
+              <span
+                className="architecture-kicker-line"
+                aria-hidden="true"
+              />
             </span>
 
-            <p>
+            <p dir="rtl">
               بالنسبة إلي، الواجهة الجميلة هي البداية فقط. القيمة الحقيقية
               تظهر عندما يكون المنتج سريعاً، منظماً، منطقياً، وقادراً على
               النمو بدون أن يتحول الكود إلى فوضى.
             </p>
 
-            <a href="#projects" className="architecture-text-link">
+            <a
+              href="#projects"
+              className="architecture-text-link"
+              dir="rtl"
+            >
               <span>شاهد تطبيق ذلك في مشاريعي</span>
-              <ArrowDownLeft size={17} strokeWidth={1.5} />
+              <ArrowDownLeft
+                size={17}
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </a>
           </div>
 
           <div className="architecture-title-wrap">
-            <span className="architecture-index">02 / 06 — ENGINEERING</span>
+            <span className="architecture-index" dir="ltr">
+              02 / 06 — ENGINEERING
+            </span>
 
-            <h2 id="architecture-title">
+            <h2 id="architecture-title" dir="rtl">
               الكود الجيد
               <br />
               يبدأ من قرار هندسي
@@ -68,7 +87,10 @@ export default function ArchitectureSection() {
               <span>صحيح.</span>
             </h2>
 
-            <div className="architecture-title-decoration">
+            <div
+              className="architecture-title-decoration"
+              aria-hidden="true"
+            >
               <span />
               <span />
               <span />
@@ -80,18 +102,28 @@ export default function ArchitectureSection() {
 
         <div className="architecture-principles">
           {principles.map((principle) => (
-            <article className="architecture-principle" key={principle.number}>
+            <article
+              className="architecture-principle"
+              key={principle.number}
+            >
               <div className="architecture-principle-top">
                 <span>{principle.number}</span>
-                <ArrowUpLeft size={17} strokeWidth={1.5} />
+                <ArrowUpLeft
+                  size={17}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               </div>
 
               <h3>{principle.title}</h3>
-              <p>{principle.description}</p>
+
+              <p dir="rtl">{principle.description}</p>
 
               <div className="architecture-principle-tags">
                 {principle.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
+                  <span key={tag} dir="ltr">
+                    {tag}
+                  </span>
                 ))}
               </div>
             </article>

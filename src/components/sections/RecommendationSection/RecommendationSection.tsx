@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { Award, ExternalLink } from "lucide-react";
 
@@ -13,14 +14,22 @@ export default function RecommendationSection() {
       <div className="recommendation-container">
         <header className="recommendation-heading">
           <div className="recommendation-eyebrow">
-            <span className="recommendation-eyebrow-line" />
-            RECOGNITION &amp; RECOMMENDATION
-            <span className="recommendation-index">05 / 06</span>
+            <span
+              className="recommendation-eyebrow-line"
+              aria-hidden="true"
+            />
+            <span>RECOGNITION &amp; RECOMMENDATION</span>
+            <span className="recommendation-index" dir="ltr">
+              05 / 06
+            </span>
           </div>
 
           <div className="recommendation-heading-content">
-            <div>
-              <span className="recommendation-kicker">A LETTER THAT SPEAKS FOR THE WORK</span>
+            <div className="recommendation-title-wrap">
+              <span className="recommendation-kicker">
+                A LETTER THAT SPEAKS FOR THE WORK
+              </span>
+
               <h2 id="recommendation-title" dir="ltr">
                 Recognized for <span>the craft.</span>
               </h2>
@@ -34,23 +43,44 @@ export default function RecommendationSection() {
         </header>
 
         <div className="recommendation-layout">
-          <div className="recommendation-side-note" aria-hidden="true">
+          <div
+            className="recommendation-side-note"
+            aria-hidden="true"
+          >
             <span className="recommendation-side-rule" />
             <span>OFFICIAL DOCUMENT</span>
-            <span className="recommendation-side-vertical">TAMKEEN · 2026</span>
+            <span className="recommendation-side-vertical">
+              TAMKEEN · 2026
+            </span>
           </div>
 
           <figure className="recommendation-certificate">
             <div className="recommendation-certificate-topline">
-              <span><Award size={14} strokeWidth={1.5} /> TRAINING RECOGNITION</span>
-              <span>120 HOURS · FRONTEND DEVELOPMENT</span>
+              <span className="recommendation-document-type">
+                <Award
+                  size={14}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                TRAINING RECOGNITION
+              </span>
+
+              <span className="recommendation-document-details">
+                120 HOURS · FRONTEND DEVELOPMENT
+              </span>
+
               <a
+                className="recommendation-original-link"
                 href="/images/tamkeen-recommendation.jpg"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open the original Tamkeen recommendation letter in a new tab"
               >
-                OPEN ORIGINAL <ExternalLink size={12} />
+                OPEN ORIGINAL
+                <ExternalLink
+                  size={12}
+                  aria-hidden="true"
+                />
               </a>
             </div>
 
@@ -59,14 +89,14 @@ export default function RecommendationSection() {
               href="/images/tamkeen-recommendation.jpg"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Open the original Tamkeen recommendation letter in a new tab"
+              aria-label="View the original Tamkeen recommendation letter in a new tab"
             >
               <Image
                 src="/images/tamkeen-recommendation.jpg"
-                alt="Original Tamkeen Letter of Recommendation for Hasan Saqour, including its decorative blue border, evaluations, signatures, award seal, date, and QR code"
+                alt="Tamkeen letter of recommendation issued to Hasan Saqour, showing the official evaluation, signatures, award seal, date, and QR code."
                 width={656}
                 height={926}
-                sizes="(max-width: 760px) 100vw, (max-width: 1200px) 82vw, 900px"
+                sizes="(max-width: 47.5rem) 100vw, (max-width: 75rem) 82vw, 56.25rem"
                 quality={95}
                 className="recommendation-certificate-image"
               />
@@ -79,10 +109,19 @@ export default function RecommendationSection() {
           </figure>
         </div>
 
-        <div className="recommendation-bottom-note">
-          <span className="recommendation-bottom-line" />
+        <div
+          className="recommendation-bottom-note"
+          aria-label="Skills, consistency, and engineering"
+        >
+          <span
+            className="recommendation-bottom-line"
+            aria-hidden="true"
+          />
           <span>SKILLS · CONSISTENCY · ENGINEERING</span>
-          <span className="recommendation-bottom-line" />
+          <span
+            className="recommendation-bottom-line"
+            aria-hidden="true"
+          />
         </div>
       </div>
     </section>

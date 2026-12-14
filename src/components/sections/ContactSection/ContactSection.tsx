@@ -1,4 +1,3 @@
-
 import { ArrowUpRight } from "lucide-react";
 
 import ContactInteractive from "./ContactInteractive";
@@ -13,15 +12,15 @@ const contactLinks = [
   },
   {
     label: "LINKEDIN",
-    value: "https://www.linkedin.com/in/hasan-saqour-03480230b/",
-    href: null,
-    external: false,
+    value: "linkedin.com/in/hasan-saqour-03480230b",
+    href: "https://www.linkedin.com/in/hasan-saqour-03480230b/",
+    external: true,
   },
   {
     label: "GITHUB",
-    value: "https://github.com/hasansakkour51-dotcom",
-    href: null,
-    external: false,
+    value: "github.com/hasansakkour51-dotcom",
+    href: "https://github.com/hasansakkour51-dotcom",
+    external: true,
   },
 ];
 
@@ -37,7 +36,7 @@ export default function ContactSection() {
       <div className="contact-container">
         <header className="contact-header">
           <div className="contact-eyebrow">
-            <span />
+            <span aria-hidden="true" />
             LET&apos;S BUILD SOMETHING
           </div>
 
@@ -55,50 +54,39 @@ export default function ContactSection() {
 
         <ContactInteractive />
 
-        <div className="contact-links">
-          {contactLinks.map((link) => {
-            const content = (
-              <>
-                <span className="contact-link-label">
-                  {link.label}
-                </span>
+        <nav className="contact-links" aria-label="Contact and social links">
+          {contactLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="contact-link"
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+              aria-label={
+                link.external
+                  ? `${link.label}: ${link.value} (opens in a new tab)`
+                  : `${link.label}: ${link.value}`
+              }
+            >
+              <span className="contact-link-label">
+                {link.label}
+              </span>
 
-                <span className="contact-link-value">
-                  {link.value}
-                </span>
+              <span className="contact-link-value">
+                {link.value}
+              </span>
 
-                <span className="contact-link-arrow" aria-hidden="true">
-                  <ArrowUpRight size={16} strokeWidth={1.5} />
-                </span>
-              </>
-            );
-
-            return link.href ? (
-              <a
-                key={link.label}
-                href={link.href}
-                className="contact-link"
-              >
-                {content}
-              </a>
-            ) : (
-              <div
-                key={link.label}
-                className="contact-link contact-link-pending"
-                aria-label={`${link.label}: profile link to be added`}
-              >
-                {content}
-              </div>
-            );
-          })}
-        </div>
+              <span className="contact-link-arrow" aria-hidden="true">
+                <ArrowUpRight size={16} strokeWidth={1.5} />
+              </span>
+            </a>
+          ))}
+        </nav>
 
         <footer className="contact-bottom">
           <span>HASAN SAQOUR</span>
 
-          <span>
-            SOFTWARE ENGINEER · FRONTEND DEVELOPER
-          </span>
+          <span>SOFTWARE ENGINEER · FRONTEND DEVELOPER</span>
 
           <span>© {CURRENT_YEAR}</span>
         </footer>

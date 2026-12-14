@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
@@ -19,10 +18,12 @@ import {
 } from "lucide-react";
 
 const EMAIL = "hasansakkour51@gmail.com";
+const FEEDBACK_DURATION = 2200;
 
 export default function ContactInteractive() {
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
 
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -60,9 +61,11 @@ export default function ContactInteractive() {
   }, []);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (shouldReduceMotion || event.pointerType === "touch") return;
+    if (shouldReduceMotion || event.pointerType !== "mouse") return;
 
     const rect = event.currentTarget.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
 
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
@@ -82,29 +85,29 @@ export default function ContactInteractive() {
   };
 
   const copyEmail = async () => {
+    if (resetTimer.current) {
+      clearTimeout(resetTimer.current);
+    }
+
     try {
       if (!navigator.clipboard?.writeText) {
         throw new Error("Clipboard API is unavailable");
       }
 
       await navigator.clipboard.writeText(EMAIL);
-
-      setCopied(true);
-      setCopyFailed(false);
+      setCopyStatus("success");
     } catch {
-      setCopied(false);
-      setCopyFailed(true);
-    }
-
-    if (resetTimer.current) {
-      clearTimeout(resetTimer.current);
+      setCopyStatus("error");
     }
 
     resetTimer.current = setTimeout(() => {
-      setCopied(false);
-      setCopyFailed(false);
-    }, 2200);
+      setCopyStatus("idle");
+      resetTimer.current = null;
+    }, FEEDBACK_DURATION);
   };
+
+  const isCopied = copyStatus === "success";
+  const hasCopyError = copyStatus === "error";
 
   return (
     <div
@@ -134,13 +137,14 @@ export default function ContactInteractive() {
           className="contact-vault-ring contact-vault-ring-one"
           aria-hidden="true"
         />
+
         <div
           className="contact-vault-ring contact-vault-ring-two"
           aria-hidden="true"
         />
 
         <div className="contact-vault-status">
-          <span />
+          <span aria-hidden="true" />
           AVAILABLE FOR SELECTED PROJECTS
         </div>
 
@@ -152,7 +156,7 @@ export default function ContactInteractive() {
           transition={{ duration: shouldReduceMotion ? 0 : 0.8 }}
         >
           <div className="contact-recommendation-top">
-            <Quote size={28} strokeWidth={1.1} />
+            <Quote size={28} strokeWidth={1.1} aria-hidden="true" />
 
             <span>ENGINEERING PHILOSOPHY</span>
           </div>
@@ -164,7 +168,9 @@ export default function ContactInteractive() {
           </p>
 
           <div className="contact-recommendation-author">
-            <div className="contact-author-avatar">H</div>
+            <div className="contact-author-avatar" aria-hidden="true">
+              H
+            </div>
 
             <div>
               <strong>Hasan Saqour</strong>
@@ -185,6 +191,7 @@ export default function ContactInteractive() {
             repeat: shouldReduceMotion ? 0 : Infinity,
             ease: "easeInOut",
           }}
+          aria-hidden="true"
         >
           <div className="contact-vault-core-glass">
             <Mail size={27} strokeWidth={1.2} />
@@ -199,11 +206,16 @@ export default function ContactInteractive() {
           type="button"
           className="contact-copy"
           onClick={copyEmail}
-          aria-live="polite"
-          aria-label="Copy email address"
+          aria-label={
+            isCopied
+              ? "Email address copied"
+              : hasCopyError
+                ? "Copy failed. Try using the email link below."
+                : "Copy email address"
+          }
         >
-          <span className="contact-copy-icon">
-            {copied ? (
+          <span className="contact-copy-icon" aria-hidden="true">
+            {isCopied ? (
               <Check size={15} />
             ) : (
               <Copy size={15} />
@@ -211,9 +223,9 @@ export default function ContactInteractive() {
           </span>
 
           <span>
-            {copied
+            {isCopied
               ? "EMAIL COPIED"
-              : copyFailed
+              : hasCopyError
                 ? "COPY UNAVAILABLE"
                 : EMAIL}
           </span>
@@ -224,14 +236,22 @@ export default function ContactInteractive() {
           className="contact-main-cta"
         >
           <span>START A CONVERSATION</span>
-          <ArrowUpRight size={18} strokeWidth={1.5} />
+          <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
         </a>
 
-        <div className="contact-vault-coordinates">
+        <div className="contact-vault-coordinates" aria-hidden="true">
           <span>06 / 06 — CONTACT</span>
           <span>DIGITAL · PRODUCT · ENGINEERING</span>
         </div>
       </motion.div>
+
+      <span className="contact-copy-status" role="status" aria-live="polite">
+        {isCopied
+          ? "Email address copied to clipboard."
+          : hasCopyError
+            ? "Could not copy the email address. Use the email link instead."
+            : ""}
+      </span>
     </div>
   );
 }

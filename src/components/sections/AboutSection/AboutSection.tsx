@@ -50,7 +50,7 @@ export default function AboutSection() {
       <div className="about-container">
         <header className="about-header">
           <div className="about-eyebrow">
-            <span />
+            <span aria-hidden="true" />
             ABOUT THE ENGINEER
             <span className="about-eyebrow-index">04 / 06</span>
           </div>
@@ -69,7 +69,9 @@ export default function AboutSection() {
             </div>
 
             <div className="about-intro">
-              <span className="about-intro-mark">“</span>
+              <span className="about-intro-mark" aria-hidden="true">
+                “
+              </span>
 
               <p>
                 أبني تجارب رقمية تجمع بين التفكير الهندسي،
@@ -83,7 +85,7 @@ export default function AboutSection() {
               </p>
 
               <div className="about-intro-signature">
-                <span />
+                <span aria-hidden="true" />
                 THE WAY I BUILD
               </div>
             </div>
@@ -98,7 +100,7 @@ export default function AboutSection() {
 
           <p>
             THREE FOUNDATIONS
-            <span> / </span>
+            <span aria-hidden="true"> / </span>
             ONE DIGITAL PRODUCT
           </p>
         </div>
@@ -108,7 +110,7 @@ export default function AboutSection() {
         <div className="about-stats">
           {aboutStats.map((stat, index) => (
             <div className="about-stat" key={stat.label}>
-              <span className="about-stat-index">
+              <span className="about-stat-index" aria-hidden="true">
                 0{index + 1}
               </span>
 
@@ -122,6 +124,7 @@ export default function AboutSection() {
                 className="about-stat-arrow"
                 size={17}
                 strokeWidth={1.3}
+                aria-hidden="true"
               />
             </div>
           ))}
@@ -144,7 +147,7 @@ export default function AboutSection() {
               className="about-principle"
               key={principle.number}
             >
-              <span className="about-principle-number">
+              <span className="about-principle-number" aria-hidden="true">
                 {principle.number}
               </span>
 
@@ -153,7 +156,7 @@ export default function AboutSection() {
                 <p>{principle.description}</p>
               </div>
 
-              <span className="about-principle-mark">
+              <span className="about-principle-mark" aria-hidden="true">
                 <ArrowUpRight size={19} strokeWidth={1.3} />
               </span>
             </article>

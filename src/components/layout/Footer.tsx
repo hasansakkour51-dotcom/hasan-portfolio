@@ -28,12 +28,11 @@ const socialLinks = [
 ];
 
 export default function Footer() {
-  const currentYear = 2026;
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="site-footer">
       <div className="footer-container">
-
         {/* Top */}
         <div className="footer-top">
           <div className="footer-brand">
@@ -42,7 +41,7 @@ export default function Footer() {
               className="footer-logo"
               aria-label="Hasan Saqour home"
             >
-              <span className="footer-logo-mark">
+              <span className="footer-logo-mark" aria-hidden="true">
                 HS
               </span>
 
@@ -62,14 +61,12 @@ export default function Footer() {
           <a
             href="#home"
             className="footer-back-top-link"
+            aria-label="Back to top"
           >
             <span>BACK TO TOP</span>
 
-            <span className="footer-back-top-icon">
-              <ArrowUp
-                size={16}
-                strokeWidth={1.4}
-              />
+            <span className="footer-back-top-icon" aria-hidden="true">
+              <ArrowUp size={16} strokeWidth={1.4} />
             </span>
           </a>
         </div>
@@ -77,9 +74,7 @@ export default function Footer() {
         {/* Main navigation */}
         <div className="footer-main">
           <div className="footer-navigation">
-            <span className="footer-label">
-              NAVIGATION
-            </span>
+            <span className="footer-label">NAVIGATION</span>
 
             <nav aria-label="Footer navigation">
               {footerLinks.map((link, index) => (
@@ -88,7 +83,7 @@ export default function Footer() {
                   href={link.href}
                   className="footer-nav-link"
                 >
-                  <span className="footer-nav-index">
+                  <span className="footer-nav-index" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
@@ -105,65 +100,45 @@ export default function Footer() {
           </div>
 
           <div className="footer-connect">
-            <span className="footer-label">
-              ELSEWHERE
-            </span>
+            <span className="footer-label">ELSEWHERE</span>
 
             <div className="footer-socials">
-              {socialLinks.map((link) =>
-                link.href ? (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    className="footer-social-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span>{link.label}</span>
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="footer-social-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{link.label}</span>
 
-                    <ArrowUpRight
-                      size={14}
-                      strokeWidth={1.3}
-                      aria-hidden="true"
-                    />
-                  </a>
-                ) : (
-                  <div
-                    key={link.label}
-                    className="footer-social-link footer-social-pending"
-                  >
-                    <span>{link.label}</span>
-
-                    <span className="footer-coming-soon">
-                    https://www.linkedin.com/in/hasan-saqour-03480230b/
-                    </span>
-                  </div>
-                )
-              )}
+                  <ArrowUpRight
+                    size={14}
+                    strokeWidth={1.3}
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
             </div>
 
             <a
               href="mailto:hasansakkour51@gmail.com"
               className="footer-email"
             >
-              hasansakkour51@gmail.com
-              <ArrowUpRight
-                size={12}
-              />
+              <span>hasansakkour51@gmail.com</span>
+
+              <ArrowUpRight size={12} aria-hidden="true" />
             </a>
           </div>
 
           <div className="footer-availability">
-            <span className="footer-label">
-              STATUS
-            </span>
+            <span className="footer-label">STATUS</span>
 
             <div className="footer-status">
-              <span className="footer-status-dot" />
+              <span className="footer-status-dot" aria-hidden="true" />
 
-              <span>
-                AVAILABLE FOR SELECTED PROJECTS
-              </span>
+              <span>AVAILABLE FOR SELECTED PROJECTS</span>
             </div>
 
             <p>
@@ -176,18 +151,14 @@ export default function Footer() {
 
         {/* Signature */}
         <div className="footer-signature">
-          <span className="footer-signature-mark">
+          <span className="footer-signature-mark" aria-hidden="true">
             H
           </span>
 
           <div className="footer-signature-copy">
-            <strong>
-              BUILD WITH INTENT.
-            </strong>
+            <strong>BUILD WITH INTENT.</strong>
 
-            <small>
-              DESIGN · ENGINEERING · EXPERIENCE
-            </small>
+            <small>DESIGN · ENGINEERING · EXPERIENCE</small>
           </div>
 
           <span className="footer-signature-index">
@@ -197,17 +168,11 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="footer-bottom">
-          <span>
-            © {currentYear} HASAN SAQOUR
-          </span>
+          <span>© {currentYear} HASAN SAQOUR</span>
 
-          <span>
-            SOFTWARE ENGINEER · FRONTEND DEVELOPER
-          </span>
+          <span>SOFTWARE ENGINEER · FRONTEND DEVELOPER</span>
 
-          <span>
-            BUILT WITH REACT · NEXT.JS
-          </span>
+          <span>BUILT WITH REACT · NEXT.JS</span>
         </div>
       </div>
     </footer>

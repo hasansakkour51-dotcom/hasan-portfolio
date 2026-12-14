@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   ArrowDown,
@@ -38,15 +37,23 @@ export default function Hero() {
       aria-labelledby="hero-title"
     >
       <div className="hero-noise" aria-hidden="true" />
-      <div className="hero-ambient hero-ambient-one" aria-hidden="true" />
-      <div className="hero-ambient hero-ambient-two" aria-hidden="true" />
+      <div
+        className="hero-ambient hero-ambient-one"
+        aria-hidden="true"
+      />
+      <div
+        className="hero-ambient hero-ambient-two"
+        aria-hidden="true"
+      />
 
       <div className="hero-container">
-        {/* Left editorial content */}
         <div className="hero-content">
           <HeroReveal delay={0.1}>
             <div className="hero-eyebrow">
-              <span className="hero-eyebrow-indicator">
+              <span
+                className="hero-eyebrow-indicator"
+                aria-hidden="true"
+              >
                 <span />
               </span>
 
@@ -54,7 +61,9 @@ export default function Hero() {
                 INDEPENDENT SOFTWARE ENGINEER
               </span>
 
-              <span className="hero-eyebrow-index">PORTFOLIO — 2026</span>
+              <span className="hero-eyebrow-index">
+                PORTFOLIO — 2026
+              </span>
             </div>
           </HeroReveal>
 
@@ -65,18 +74,22 @@ export default function Hero() {
               </span>
             </HeroReveal>
 
-            {/* Keep the LCP heading visible immediately */}
             <h1 id="hero-title" dir="rtl">
               أبني تجارب
               <span className="hero-title-line">
-                <span className="hero-title-accent">رقمية</span>
+                <span className="hero-title-accent">
+                  رقمية
+                </span>
                 <span className="hero-title-period">.</span>
               </span>
               تستحق أن تُذكر.
             </h1>
 
             <HeroLineReveal delay={0.55}>
-              <div className="hero-heading-underline" />
+              <div
+                className="hero-heading-underline"
+                aria-hidden="true"
+              />
             </HeroLineReveal>
           </div>
 
@@ -96,7 +109,10 @@ export default function Hero() {
               >
                 <span>استكشف أعمالي</span>
 
-                <span className="hero-primary-icon">
+                <span
+                  className="hero-primary-icon"
+                  aria-hidden="true"
+                >
                   <ArrowLeft size={18} strokeWidth={1.5} />
                 </span>
               </MagneticLink>
@@ -106,16 +122,24 @@ export default function Hero() {
                 className="hero-secondary-button"
               >
                 <span>اكتشف رحلتي</span>
-                <ArrowDownLeft size={17} strokeWidth={1.5} />
+                <ArrowDownLeft
+                  size={17}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </HeroReveal>
 
           <HeroMetaReveal delay={0.95}>
-            <div className="hero-specialties">
+            <div
+              className="hero-specialties"
+              aria-label="Areas of expertise"
+            >
               {specialties.map((item, index) => (
                 <span key={item}>
                   {item}
+
                   {index !== specialties.length - 1 && (
                     <i aria-hidden="true">/</i>
                   )}
@@ -127,7 +151,10 @@ export default function Hero() {
           <HeroMetaReveal delay={1.1}>
             <div className="hero-metrics">
               {heroMetrics.map((item) => (
-                <div className="hero-metric" key={item.number}>
+                <div
+                  className="hero-metric"
+                  key={item.number}
+                >
                   <span className="hero-metric-number">
                     {item.number}
                   </span>
@@ -141,28 +168,39 @@ export default function Hero() {
           </HeroMetaReveal>
         </div>
 
-        {/* Interactive portrait composition */}
         <HeroInteractive />
       </div>
 
-      {/* Bottom navigation hint */}
-      <HeroMetaReveal delay={1.3} className="hero-bottom">
+      <HeroMetaReveal
+        delay={1.3}
+        className="hero-bottom"
+      >
         <div className="hero-bottom-left">
-          <Sparkles size={14} />
+          <Sparkles size={14} aria-hidden="true" />
           <span>DESIGNED TO MAKE AN IMPACT</span>
         </div>
 
-        <a href="#architecture" className="hero-scroll">
+        <a
+          href="#architecture"
+          className="hero-scroll"
+          aria-label="Scroll to explore the architecture section"
+        >
           <span>SCROLL TO EXPLORE</span>
 
-          <span className="hero-scroll-icon">
+          <span
+            className="hero-scroll-icon"
+            aria-hidden="true"
+          >
             <ArrowDown size={15} strokeWidth={1.5} />
           </span>
         </a>
 
         <div className="hero-bottom-right">
           <span>51°30' N</span>
-          <span className="hero-bottom-divider" />
+          <span
+            className="hero-bottom-divider"
+            aria-hidden="true"
+          />
           <span>ONLINE</span>
         </div>
       </HeroMetaReveal>
